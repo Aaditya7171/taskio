@@ -10,6 +10,14 @@ const generateOTP = (): string => {
   return Math.floor(100000 + Math.random() * 900000).toString();
 };
 
+const getJwtSecret = (): string => {
+  const secret = process.env.JWT_SECRET;
+  if (!secret) {
+    throw new Error('JWT_SECRET environment variable is not set');
+  }
+  return secret;
+};
+
 export const register = async (req: Request, res: Response): Promise<void> => {
   try {
     const { name, email, password } = req.body;
@@ -39,7 +47,7 @@ export const register = async (req: Request, res: Response): Promise<void> => {
     const user = result.rows[0];
     const token = jwt.sign(
       { userId: user.id },
-      process.env.JWT_SECRET || 'fallback-secret',
+      getJwtSecret(),
       { expiresIn: '7d' }
     );
 
@@ -140,7 +148,7 @@ export const login = async (req: Request, res: Response): Promise<void> => {
 
     const token = jwt.sign(
       { userId: user.id },
-      process.env.JWT_SECRET,
+      getJwtSecret(),
       { expiresIn: '7d' }
     );
 
@@ -189,7 +197,7 @@ export const refreshToken = async (req: Request, res: Response): Promise<void> =
       return;
     }
 
-    const decoded = jwt.verify(token, process.env.JWT_SECRET || 'fallback-secret') as any;
+    const decoded = jwt.verify(token, getJwtSecret()) as any;
 
     if (!decoded || !decoded.userId) {
       res.status(401).json({
@@ -201,7 +209,7 @@ export const refreshToken = async (req: Request, res: Response): Promise<void> =
 
     const newToken = jwt.sign(
       { userId: decoded.userId },
-      process.env.JWT_SECRET || 'fallback-secret',
+      getJwtSecret(),
       { expiresIn: '7d' }
     );
 
@@ -282,7 +290,7 @@ export const verify2FA = async (req: Request, res: Response): Promise<void> => {
 
     const token = jwt.sign(
       { userId: user.id },
-      process.env.JWT_SECRET || 'fallback-secret',
+      getJwtSecret(),
       { expiresIn: '7d' }
     );
 
@@ -518,7 +526,7 @@ export const googleAuth = async (req: Request, res: Response): Promise<void> => 
         email: user.email,
         authMethod: 'google'
       },
-      process.env.JWT_SECRET || 'your-secret-key',
+      getJwtSecret(),
       { expiresIn: '7d' }
     );
 
