@@ -12,7 +12,6 @@ import emailRoutes from './email';
 
 const router = Router();
 
-// Health check endpoint
 router.get('/health', (req, res) => {
   res.json({
     success: true,
@@ -21,9 +20,6 @@ router.get('/health', (req, res) => {
   });
 });
 
-
-
-// API routes
 router.use('/auth', authRoutes);
 router.use('/users', userRoutes);
 router.use('/tasks', taskRoutes);
