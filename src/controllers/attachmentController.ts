@@ -4,10 +4,8 @@ import { query } from '../config/database';
 import { ApiResponse, Attachment } from '../types';
 import { upload, uploadFile, deleteFile, getPublicIdFromUrl, getFileType } from '../services/uploadService';
 
-// Export upload middleware from uploadService
 export { upload };
 
-// Upload file to Cloudinary
 const uploadToCloudinary = async (file: Express.Multer.File, userId: string, taskId: string): Promise<{
   url: string;
   publicId: string;
@@ -35,11 +33,9 @@ export const uploadAttachment = async (req: AuthRequest, res: Response): Promise
         success: false,
         error: 'No file uploaded'
       } as ApiResponse);
-
       return;
     }
 
-    // Verify task belongs to user
     const taskResult = await query(
       'SELECT id FROM tasks WHERE id = $1 AND user_id = $2',
       [taskId, userId]
@@ -50,17 +46,12 @@ export const uploadAttachment = async (req: AuthRequest, res: Response): Promise
         success: false,
         error: 'Task not found'
       } as ApiResponse);
-
       return;
     }
 
-    // Upload file to Cloudinary
     const uploadResult = await uploadToCloudinary(req.file, userId, taskId);
-
-    // Determine file type
     const fileType = getFileType(req.file.mimetype);
 
-    // Save attachment record
     const result = await query(
       `INSERT INTO attachments (task_id, file_url, file_type, file_name, file_size)
        VALUES ($1, $2, $3, $4, $5)
@@ -87,7 +78,6 @@ export const getAttachments = async (req: AuthRequest, res: Response): Promise<v
     const userId = req.user!.id;
     const taskId = req.params.taskId;
 
-    // Verify task belongs to user
     const taskResult = await query(
       'SELECT id FROM tasks WHERE id = $1 AND user_id = $2',
       [taskId, userId]
@@ -98,7 +88,6 @@ export const getAttachments = async (req: AuthRequest, res: Response): Promise<v
         success: false,
         error: 'Task not found'
       } as ApiResponse);
-
       return;
     }
 
@@ -125,9 +114,8 @@ export const deleteAttachment = async (req: AuthRequest, res: Response): Promise
     const userId = req.user!.id;
     const attachmentId = req.params.id;
 
-    // Get attachment with task verification
     const result = await query(
-      `SELECT a.*, t.user_id 
+      `SELECT a.*, t.user_id
        FROM attachments a
        JOIN tasks t ON a.task_id = t.id
        WHERE a.id = $1 AND t.user_id = $2`,
@@ -139,13 +127,11 @@ export const deleteAttachment = async (req: AuthRequest, res: Response): Promise
         success: false,
         error: 'Attachment not found'
       } as ApiResponse);
-
       return;
     }
 
     const attachment = result.rows[0];
 
-    // Delete from Cloudinary
     try {
       const publicId = getPublicIdFromUrl(attachment.file_url);
       if (publicId) {
@@ -153,10 +139,8 @@ export const deleteAttachment = async (req: AuthRequest, res: Response): Promise
       }
     } catch (cloudinaryError) {
       console.error('Cloudinary deletion error:', cloudinaryError);
-      // Continue with database deletion even if Cloudinary deletion fails
     }
 
-    // Delete from database
     await query('DELETE FROM attachments WHERE id = $1', [attachmentId]);
 
     res.json({

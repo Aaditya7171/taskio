@@ -3,9 +3,7 @@ import { AuthRequest } from '../middleware/auth';
 import { query } from '../config/database';
 import { ApiResponse } from '../types';
 import { sendVerificationEmail } from '../services/emailService';
-import crypto from 'crypto';
 
-// Generate 6-digit OTP
 const generateOTP = (): string => {
   return Math.floor(100000 + Math.random() * 900000).toString();
 };
@@ -15,7 +13,6 @@ export const sendEmailVerification = async (req: AuthRequest, res: Response): Pr
     const userId = req.user!.id;
     const user = req.user!;
 
-    // Check if email is already verified
     if (user.email_verified) {
       res.status(400).json({
         success: false,
@@ -24,11 +21,9 @@ export const sendEmailVerification = async (req: AuthRequest, res: Response): Pr
       return;
     }
 
-    // Generate OTP and expiration time (10 minutes from now)
     const otp = generateOTP();
-    const expiresAt = new Date(Date.now() + 10 * 60 * 1000); // 10 minutes
+    const expiresAt = new Date(Date.now() + 10 * 60 * 1000);
 
-    // Update user with verification token and expiration
     await query(
       `UPDATE users
        SET email_verification_token = $1, email_verification_expires = $2, updated_at = CURRENT_TIMESTAMP
@@ -36,7 +31,6 @@ export const sendEmailVerification = async (req: AuthRequest, res: Response): Pr
       [otp, expiresAt, userId]
     );
 
-    // Send verification email
     await sendVerificationEmail(user.email, otp, user.name);
 
     res.json({
@@ -65,9 +59,8 @@ export const verifyEmail = async (req: AuthRequest, res: Response): Promise<void
       return;
     }
 
-    // Get user with verification token
     const result = await query(
-      `SELECT email_verification_token, email_verification_expires, email_verified 
+      `SELECT email_verification_token, email_verification_expires, email_verified
        FROM users WHERE id = $1`,
       [userId]
     );
@@ -82,7 +75,6 @@ export const verifyEmail = async (req: AuthRequest, res: Response): Promise<void
 
     const user = result.rows[0];
 
-    // Check if already verified
     if (user.email_verified) {
       res.status(400).json({
         success: false,
@@ -91,7 +83,6 @@ export const verifyEmail = async (req: AuthRequest, res: Response): Promise<void
       return;
     }
 
-    // Check if OTP exists
     if (!user.email_verification_token) {
       res.status(400).json({
         success: false,
@@ -100,7 +91,6 @@ export const verifyEmail = async (req: AuthRequest, res: Response): Promise<void
       return;
     }
 
-    // Check if OTP has expired
     if (new Date() > new Date(user.email_verification_expires)) {
       res.status(400).json({
         success: false,
@@ -109,7 +99,6 @@ export const verifyEmail = async (req: AuthRequest, res: Response): Promise<void
       return;
     }
 
-    // Check if OTP matches
     if (user.email_verification_token !== otp) {
       res.status(400).json({
         success: false,
@@ -118,11 +107,10 @@ export const verifyEmail = async (req: AuthRequest, res: Response): Promise<void
       return;
     }
 
-    // Mark email as verified and clear verification token
     await query(
-      `UPDATE users 
-       SET email_verified = TRUE, 
-           email_verification_token = NULL, 
+      `UPDATE users
+       SET email_verified = TRUE,
+           email_verification_token = NULL,
            email_verification_expires = NULL,
            updated_at = CURRENT_TIMESTAMP
        WHERE id = $1`,
@@ -155,7 +143,6 @@ export const updateTaskReminders = async (req: AuthRequest, res: Response): Prom
       return;
     }
 
-    // If trying to enable reminders, check if email is verified
     if (enabled) {
       const result = await query(
         'SELECT email_verified FROM users WHERE id = $1',
@@ -180,9 +167,8 @@ export const updateTaskReminders = async (req: AuthRequest, res: Response): Prom
       }
     }
 
-    // Update task reminders setting
     await query(
-      `UPDATE users 
+      `UPDATE users
        SET task_reminders_enabled = $1, updated_at = CURRENT_TIMESTAMP
        WHERE id = $2`,
       [enabled, userId]

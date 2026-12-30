@@ -1,14 +1,13 @@
 import { Response } from 'express';
 import { AuthRequest } from '../middleware/auth';
 import { query } from '../config/database';
-import { ApiResponse, ProductivityInsight } from '../types';
+import { ApiResponse } from '../types';
 
 export const getProductivityInsights = async (req: AuthRequest, res: Response): Promise<void> => {
   try {
     const userId = req.user!.id;
     const { days = 30 } = req.query;
 
-    // Daily task completion over the specified period (using current timestamp)
     const dailyStats = await query(
       `SELECT
         DATE(created_at AT TIME ZONE 'UTC') as date,
@@ -26,21 +25,20 @@ export const getProductivityInsights = async (req: AuthRequest, res: Response): 
       [userId]
     );
 
-    // Task completion by priority
     const priorityStats = await query(
-      `SELECT 
+      `SELECT
         priority,
         COUNT(*) as total_tasks,
         COUNT(CASE WHEN status = 'done' THEN 1 END) as completed_tasks,
         ROUND(
-          COUNT(CASE WHEN status = 'done' THEN 1 END) * 100.0 / COUNT(*), 
+          COUNT(CASE WHEN status = 'done' THEN 1 END) * 100.0 / COUNT(*),
           2
         ) as completion_rate
-       FROM tasks 
-       WHERE user_id = $1 
+       FROM tasks
+       WHERE user_id = $1
          AND created_at >= CURRENT_DATE - INTERVAL '${days} days'
        GROUP BY priority
-       ORDER BY 
+       ORDER BY
          CASE priority
            WHEN 'high' THEN 1
            WHEN 'medium' THEN 2
@@ -49,7 +47,6 @@ export const getProductivityInsights = async (req: AuthRequest, res: Response): 
       [userId]
     );
 
-    // Most productive hours (based on task completion times with current timezone)
     const hourlyStats = await query(
       `SELECT
         EXTRACT(HOUR FROM updated_at AT TIME ZONE 'UTC') as hour,
@@ -63,49 +60,46 @@ export const getProductivityInsights = async (req: AuthRequest, res: Response): 
       [userId]
     );
 
-    // Average task completion time (for tasks with due dates)
     const completionTimeStats = await query(
-      `SELECT 
+      `SELECT
         AVG(EXTRACT(EPOCH FROM (updated_at - created_at))/3600) as avg_completion_hours,
         COUNT(*) as tasks_with_completion_time
-       FROM tasks 
-       WHERE user_id = $1 
+       FROM tasks
+       WHERE user_id = $1
          AND status = 'done'
          AND due_date IS NOT NULL
          AND updated_at >= CURRENT_DATE - INTERVAL '${days} days'`,
       [userId]
     );
 
-    // Streak information
     const streakStats = await query(
       `WITH daily_completions AS (
         SELECT DATE(updated_at) as completion_date
-        FROM tasks 
+        FROM tasks
         WHERE user_id = $1 AND status = 'done'
         GROUP BY DATE(updated_at)
         ORDER BY completion_date DESC
       ),
       streak_calculation AS (
-        SELECT 
+        SELECT
           completion_date,
           completion_date - ROW_NUMBER() OVER (ORDER BY completion_date DESC)::integer as streak_group
         FROM daily_completions
       )
-      SELECT 
+      SELECT
         COUNT(*) as current_streak
       FROM streak_calculation
       WHERE streak_group = (
-        SELECT streak_group 
-        FROM streak_calculation 
+        SELECT streak_group
+        FROM streak_calculation
         WHERE completion_date = CURRENT_DATE
         LIMIT 1
       )`,
       [userId]
     );
 
-    // Habit completion stats
     const habitStats = await query(
-      `SELECT 
+      `SELECT
         h.name,
         h.streak_count,
         COUNT(hc.id) as total_completions,
@@ -118,18 +112,16 @@ export const getProductivityInsights = async (req: AuthRequest, res: Response): 
       [userId]
     );
 
-    const insights = {
-      daily_stats: dailyStats.rows,
-      priority_stats: priorityStats.rows,
-      hourly_stats: hourlyStats.rows,
-      completion_time: completionTimeStats.rows[0],
-      current_streak: streakStats.rows[0]?.current_streak || 0,
-      habit_stats: habitStats.rows
-    };
-
     res.json({
       success: true,
-      data: insights
+      data: {
+        daily_stats: dailyStats.rows,
+        priority_stats: priorityStats.rows,
+        hourly_stats: hourlyStats.rows,
+        completion_time: completionTimeStats.rows[0],
+        current_streak: streakStats.rows[0]?.current_streak || 0,
+        habit_stats: habitStats.rows
+      }
     } as ApiResponse);
   } catch (error) {
     console.error('Get productivity insights error:', error);
@@ -160,7 +152,7 @@ export const getTaskTimeline = async (req: AuthRequest, res: Response): Promise<
     }
 
     const timelineQuery = `
-      SELECT 
+      SELECT
         id,
         title,
         description,
@@ -169,18 +161,17 @@ export const getTaskTimeline = async (req: AuthRequest, res: Response): Promise<
         status,
         created_at,
         updated_at,
-        CASE 
+        CASE
           WHEN due_date IS NOT NULL THEN due_date
           ELSE created_at
         END as timeline_date
-      FROM tasks 
+      FROM tasks
       WHERE user_id = $1 ${dateFilter}
       ORDER BY timeline_date ASC
     `;
 
     const result = await query(timelineQuery, values);
 
-    // Group tasks by date for timeline view
     const timelineData = result.rows.reduce((acc: any, task: any) => {
       const date = task.timeline_date.toISOString().split('T')[0];
       if (!acc[date]) {
@@ -207,16 +198,15 @@ export const getWorkloadAnalysis = async (req: AuthRequest, res: Response): Prom
   try {
     const userId = req.user!.id;
 
-    // Upcoming workload by week
     const weeklyWorkload = await query(
-      `SELECT 
+      `SELECT
         DATE_TRUNC('week', due_date) as week_start,
         COUNT(*) as total_tasks,
         COUNT(CASE WHEN priority = 'high' THEN 1 END) as high_priority_tasks,
         COUNT(CASE WHEN priority = 'medium' THEN 1 END) as medium_priority_tasks,
         COUNT(CASE WHEN priority = 'low' THEN 1 END) as low_priority_tasks
-       FROM tasks 
-       WHERE user_id = $1 
+       FROM tasks
+       WHERE user_id = $1
          AND status != 'done'
          AND due_date IS NOT NULL
          AND due_date >= CURRENT_DATE
@@ -226,40 +216,36 @@ export const getWorkloadAnalysis = async (req: AuthRequest, res: Response): Prom
       [userId]
     );
 
-    // Overdue tasks
     const overdueTasks = await query(
-      `SELECT 
+      `SELECT
         COUNT(*) as overdue_count,
         COUNT(CASE WHEN priority = 'high' THEN 1 END) as high_priority_overdue
-       FROM tasks 
-       WHERE user_id = $1 
+       FROM tasks
+       WHERE user_id = $1
          AND status != 'done'
          AND due_date < CURRENT_DATE`,
       [userId]
     );
 
-    // Tasks due this week
     const thisWeekTasks = await query(
-      `SELECT 
+      `SELECT
         COUNT(*) as due_this_week,
         COUNT(CASE WHEN priority = 'high' THEN 1 END) as high_priority_this_week
-       FROM tasks 
-       WHERE user_id = $1 
+       FROM tasks
+       WHERE user_id = $1
          AND status != 'done'
          AND due_date >= DATE_TRUNC('week', CURRENT_DATE)
          AND due_date < DATE_TRUNC('week', CURRENT_DATE) + INTERVAL '1 week'`,
       [userId]
     );
 
-    const workloadAnalysis = {
-      weekly_workload: weeklyWorkload.rows,
-      overdue_tasks: overdueTasks.rows[0],
-      this_week_tasks: thisWeekTasks.rows[0]
-    };
-
     res.json({
       success: true,
-      data: workloadAnalysis
+      data: {
+        weekly_workload: weeklyWorkload.rows,
+        overdue_tasks: overdueTasks.rows[0],
+        this_week_tasks: thisWeekTasks.rows[0]
+      }
     } as ApiResponse);
   } catch (error) {
     console.error('Get workload analysis error:', error);
