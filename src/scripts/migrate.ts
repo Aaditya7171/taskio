@@ -2,7 +2,6 @@ import { query } from '../config/database';
 
 const createTables = async () => {
   try {
-    // Create users table
     await query(`
       CREATE TABLE IF NOT EXISTS users (
         id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
@@ -26,7 +25,6 @@ const createTables = async () => {
       );
     `);
 
-    // Create tasks table
     await query(`
       CREATE TABLE IF NOT EXISTS tasks (
         id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
@@ -41,7 +39,6 @@ const createTables = async () => {
       );
     `);
 
-    // Create attachments table
     await query(`
       CREATE TABLE IF NOT EXISTS attachments (
         id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
@@ -54,7 +51,6 @@ const createTables = async () => {
       );
     `);
 
-    // Create journals table
     await query(`
       CREATE TABLE IF NOT EXISTS journals (
         id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
@@ -64,7 +60,6 @@ const createTables = async () => {
       );
     `);
 
-    // Create habits table
     await query(`
       CREATE TABLE IF NOT EXISTS habits (
         id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
@@ -78,7 +73,6 @@ const createTables = async () => {
       );
     `);
 
-    // Create habit_completions table for tracking daily completions
     await query(`
       CREATE TABLE IF NOT EXISTS habit_completions (
         id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
@@ -89,7 +83,6 @@ const createTables = async () => {
       );
     `);
 
-    // Create indexes for better performance
     await query(`
       CREATE INDEX IF NOT EXISTS idx_tasks_user_id ON tasks(user_id);
       CREATE INDEX IF NOT EXISTS idx_tasks_status ON tasks(status);
@@ -100,20 +93,18 @@ const createTables = async () => {
       CREATE INDEX IF NOT EXISTS idx_habit_completions_habit_id ON habit_completions(habit_id);
     `);
 
-    // Add google_id column if it doesn't exist (for existing databases)
     await query(`
       ALTER TABLE users
       ADD COLUMN IF NOT EXISTS google_id VARCHAR(255) UNIQUE;
     `);
 
-    console.log('Database tables created successfully!');
+    console.log('Database tables created successfully');
   } catch (error) {
     console.error('Error creating tables:', error);
     throw error;
   }
 };
 
-// Run migration if this file is executed directly
 if (require.main === module) {
   createTables()
     .then(() => {
