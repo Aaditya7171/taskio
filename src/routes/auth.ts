@@ -1,17 +1,19 @@
 import { Router } from 'express';
 import { body } from 'express-validator';
 import { handleValidationErrors } from '../middleware/validation';
+import { authRateLimit, validateEmail } from '../middleware/security';
 import {
-  authRateLimit,
-  validateEmail,
-  validatePassword,
-  validateName
-} from '../middleware/security';
-import { register, login, refreshToken, verify2FA, forgotPassword, resetPassword, googleAuth } from '../controllers/authController';
+  register,
+  login,
+  refreshToken,
+  verify2FA,
+  forgotPassword,
+  resetPassword,
+  googleAuth
+} from '../controllers/authController';
 
 const router = Router();
 
-// POST /api/auth/register - Register new user
 router.post('/register', [
   body('name')
     .notEmpty()
@@ -27,7 +29,6 @@ router.post('/register', [
   handleValidationErrors
 ], register);
 
-// POST /api/auth/login - Login user
 router.post('/login', [
   authRateLimit,
   validateEmail,
@@ -37,10 +38,8 @@ router.post('/login', [
   handleValidationErrors
 ], login);
 
-// POST /api/auth/refresh - Refresh access token
 router.post('/refresh', refreshToken);
 
-// POST /api/auth/verify-2fa - Verify 2FA code
 router.post('/verify-2fa', [
   body('userId')
     .notEmpty()
@@ -51,7 +50,6 @@ router.post('/verify-2fa', [
   handleValidationErrors
 ], verify2FA);
 
-// POST /api/auth/forgot-password - Send password reset OTP
 router.post('/forgot-password', [
   body('email')
     .isEmail()
@@ -60,7 +58,6 @@ router.post('/forgot-password', [
   handleValidationErrors
 ], forgotPassword);
 
-// POST /api/auth/reset-password - Reset password with OTP
 router.post('/reset-password', [
   body('email')
     .isEmail()
@@ -75,7 +72,6 @@ router.post('/reset-password', [
   handleValidationErrors
 ], resetPassword);
 
-// POST /api/auth/google - Google Authentication
 router.post('/google', [
   authRateLimit,
   body('googleUser')
