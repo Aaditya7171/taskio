@@ -4,16 +4,11 @@ import { getRatingStats, submitRating, getUserRating } from '../controllers/rati
 
 const router = Router();
 
-// Public route to get rating statistics
 router.get('/stats', getRatingStats);
 
-// Protected routes (require authentication)
 router.use(authenticateToken);
 
-// Submit or update user rating
 router.post('/', submitRating);
-
-// Get current user's rating
 router.get('/user', getUserRating);
 
 export default router;
