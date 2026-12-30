@@ -8,11 +8,11 @@ export const getHabits = async (req: AuthRequest, res: Response): Promise<void> 
     const userId = req.user!.id;
 
     const result = await query(
-      `SELECT h.*, 
-        CASE 
-          WHEN h.last_completed IS NOT NULL AND h.last_completed::date = CURRENT_DATE 
-          THEN true 
-          ELSE false 
+      `SELECT h.*,
+        CASE
+          WHEN h.last_completed IS NOT NULL AND h.last_completed::date = CURRENT_DATE
+          THEN true
+          ELSE false
         END as completed_today
        FROM habits h
        WHERE h.user_id = $1
@@ -39,11 +39,11 @@ export const getHabit = async (req: AuthRequest, res: Response): Promise<void> =
     const habitId = req.params.id;
 
     const result = await query(
-      `SELECT h.*, 
-        CASE 
-          WHEN h.last_completed IS NOT NULL AND h.last_completed::date = CURRENT_DATE 
-          THEN true 
-          ELSE false 
+      `SELECT h.*,
+        CASE
+          WHEN h.last_completed IS NOT NULL AND h.last_completed::date = CURRENT_DATE
+          THEN true
+          ELSE false
         END as completed_today
        FROM habits h
        WHERE h.id = $1 AND h.user_id = $2`,
@@ -58,24 +58,21 @@ export const getHabit = async (req: AuthRequest, res: Response): Promise<void> =
       return;
     }
 
-    // Get completion history for the last 30 days
     const completions = await query(
-      `SELECT completed_date 
-       FROM habit_completions 
-       WHERE habit_id = $1 
+      `SELECT completed_date
+       FROM habit_completions
+       WHERE habit_id = $1
          AND completed_date >= CURRENT_DATE - INTERVAL '30 days'
        ORDER BY completed_date DESC`,
       [habitId]
     );
 
-    const habitWithHistory = {
-      ...result.rows[0],
-      completion_history: completions.rows
-    };
-
     res.json({
       success: true,
-      data: habitWithHistory
+      data: {
+        ...result.rows[0],
+        completion_history: completions.rows
+      }
     } as ApiResponse);
   } catch (error) {
     console.error('Get habit error:', error);
@@ -140,12 +137,12 @@ export const updateHabit = async (req: AuthRequest, res: Response): Promise<void
       return;
     }
 
-    updateFields.push(`updated_at = CURRENT_TIMESTAMP`);
+    updateFields.push('updated_at = CURRENT_TIMESTAMP');
     values.push(habitId, userId);
 
     const updateQuery = `
-      UPDATE habits 
-      SET ${updateFields.join(', ')} 
+      UPDATE habits
+      SET ${updateFields.join(', ')}
       WHERE id = $${paramCount++} AND user_id = $${paramCount}
       RETURNING *
     `;
@@ -211,7 +208,6 @@ export const completeHabit = async (req: AuthRequest, res: Response): Promise<vo
     const habitId = req.params.id;
     const today = new Date().toISOString().split('T')[0];
 
-    // Check if habit exists and belongs to user
     const habitResult = await query(
       'SELECT * FROM habits WHERE id = $1 AND user_id = $2',
       [habitId, userId]
@@ -225,7 +221,6 @@ export const completeHabit = async (req: AuthRequest, res: Response): Promise<vo
       return;
     }
 
-    // Check if already completed today
     const existingCompletion = await query(
       'SELECT id FROM habit_completions WHERE habit_id = $1 AND completed_date = $2',
       [habitId, today]
@@ -239,20 +234,17 @@ export const completeHabit = async (req: AuthRequest, res: Response): Promise<vo
       return;
     }
 
-    // Add completion record
     await query(
       'INSERT INTO habit_completions (habit_id, completed_date) VALUES ($1, $2)',
       [habitId, today]
     );
 
-    // Calculate new streak
     const habit = habitResult.rows[0];
     const yesterday = new Date();
     yesterday.setDate(yesterday.getDate() - 1);
     const yesterdayStr = yesterday.toISOString().split('T')[0];
 
     let newStreak = 1;
-    
     if (habit.last_completed) {
       const lastCompletedDate = new Date(habit.last_completed).toISOString().split('T')[0];
       if (lastCompletedDate === yesterdayStr) {
@@ -260,11 +252,10 @@ export const completeHabit = async (req: AuthRequest, res: Response): Promise<vo
       }
     }
 
-    // Update habit with new streak and last completed date
     const updatedHabit = await query(
-      `UPDATE habits 
+      `UPDATE habits
        SET streak_count = $1, last_completed = CURRENT_TIMESTAMP, updated_at = CURRENT_TIMESTAMP
-       WHERE id = $2 
+       WHERE id = $2
        RETURNING *`,
       [newStreak, habitId]
     );

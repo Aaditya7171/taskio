@@ -12,7 +12,6 @@ export const getTasks = async (req: AuthRequest, res: Response): Promise<void> =
     const values: any[] = [userId];
     let paramCount = 2;
 
-    // Apply filters
     if (filters.status) {
       whereClause += ` AND status = $${paramCount++}`;
       values.push(filters.status);
@@ -37,7 +36,6 @@ export const getTasks = async (req: AuthRequest, res: Response): Promise<void> =
       whereClause += ` AND (title ILIKE $${paramCount++} OR description ILIKE $${paramCount++})`;
       const searchPattern = `%${filters.search}%`;
       values.push(searchPattern, searchPattern);
-      paramCount++;
     }
 
     const tasksQuery = `
@@ -112,27 +110,23 @@ export const getTask = async (req: AuthRequest, res: Response): Promise<void> =>
       return;
     }
 
-    // Get attachments
     const attachments = await query(
       'SELECT * FROM attachments WHERE task_id = $1 ORDER BY created_at DESC',
       [taskId]
     );
 
-    // Get journals
     const journals = await query(
       'SELECT * FROM journals WHERE task_id = $1 ORDER BY created_at DESC',
       [taskId]
     );
 
-    const taskWithDetails = {
-      ...result.rows[0],
-      attachments: attachments.rows,
-      journals: journals.rows
-    };
-
     res.json({
       success: true,
-      data: taskWithDetails
+      data: {
+        ...result.rows[0],
+        attachments: attachments.rows,
+        journals: journals.rows
+      }
     } as ApiResponse);
   } catch (error) {
     console.error('Get task error:', error);
@@ -148,7 +142,6 @@ export const createTask = async (req: AuthRequest, res: Response): Promise<void>
     const userId = req.user!.id;
     const { title, description, due_date, priority = 'medium', status = 'todo' } = req.body;
 
-    // Validate required fields
     if (!title || title.trim() === '') {
       res.status(400).json({
         success: false,
@@ -221,12 +214,12 @@ export const updateTask = async (req: AuthRequest, res: Response): Promise<void>
       return;
     }
 
-    updateFields.push(`updated_at = CURRENT_TIMESTAMP`);
+    updateFields.push('updated_at = CURRENT_TIMESTAMP');
     values.push(taskId, userId);
 
     const updateQuery = `
-      UPDATE tasks 
-      SET ${updateFields.join(', ')} 
+      UPDATE tasks
+      SET ${updateFields.join(', ')}
       WHERE id = $${paramCount++} AND user_id = $${paramCount}
       RETURNING *
     `;

@@ -8,7 +8,6 @@ export const getJournals = async (req: AuthRequest, res: Response): Promise<void
     const userId = req.user!.id;
     const taskId = req.params.taskId;
 
-    // Verify task belongs to user
     const taskResult = await query(
       'SELECT id FROM tasks WHERE id = $1 AND user_id = $2',
       [taskId, userId]
@@ -19,7 +18,6 @@ export const getJournals = async (req: AuthRequest, res: Response): Promise<void
         success: false,
         error: 'Task not found'
       } as ApiResponse);
-
       return;
     }
 
@@ -47,7 +45,6 @@ export const createJournal = async (req: AuthRequest, res: Response): Promise<vo
     const taskId = req.params.taskId;
     const { entry } = req.body;
 
-    // Verify task belongs to user
     const taskResult = await query(
       'SELECT id FROM tasks WHERE id = $1 AND user_id = $2',
       [taskId, userId]
@@ -58,7 +55,6 @@ export const createJournal = async (req: AuthRequest, res: Response): Promise<vo
         success: false,
         error: 'Task not found'
       } as ApiResponse);
-
       return;
     }
 
@@ -89,13 +85,12 @@ export const updateJournal = async (req: AuthRequest, res: Response): Promise<vo
     const journalId = req.params.id;
     const { entry } = req.body;
 
-    // Verify journal belongs to user's task
     const result = await query(
-      `UPDATE journals 
+      `UPDATE journals
        SET entry = $1
        FROM tasks t
-       WHERE journals.id = $2 
-         AND journals.task_id = t.id 
+       WHERE journals.id = $2
+         AND journals.task_id = t.id
          AND t.user_id = $3
        RETURNING journals.*`,
       [entry, journalId, userId]
@@ -106,7 +101,6 @@ export const updateJournal = async (req: AuthRequest, res: Response): Promise<vo
         success: false,
         error: 'Journal entry not found'
       } as ApiResponse);
-
       return;
     }
 
@@ -129,12 +123,11 @@ export const deleteJournal = async (req: AuthRequest, res: Response): Promise<vo
     const userId = req.user!.id;
     const journalId = req.params.id;
 
-    // Verify journal belongs to user's task
     const result = await query(
-      `DELETE FROM journals 
+      `DELETE FROM journals
        USING tasks t
-       WHERE journals.id = $1 
-         AND journals.task_id = t.id 
+       WHERE journals.id = $1
+         AND journals.task_id = t.id
          AND t.user_id = $2
        RETURNING journals.id`,
       [journalId, userId]
@@ -145,7 +138,6 @@ export const deleteJournal = async (req: AuthRequest, res: Response): Promise<vo
         success: false,
         error: 'Journal entry not found'
       } as ApiResponse);
-
       return;
     }
 
