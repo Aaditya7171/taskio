@@ -57,10 +57,6 @@ export interface Habit {
   updated_at: Date;
 }
 
-export interface AuthRequest extends Request {
-  user?: User;
-}
-
 export interface ApiResponse<T = any> {
   success: boolean;
   data?: T;
@@ -81,9 +77,4 @@ export interface ProductivityInsight {
   completed_tasks: number;
   total_tasks: number;
   completion_rate: number;
-}
-
-export interface HabitCompletion {
-  habit_id: string;
-  completed_date: Date;
 }

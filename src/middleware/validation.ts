@@ -18,7 +18,6 @@ export const handleValidationErrors = (
   next();
 };
 
-// User validation
 export const validateUserUpdate = [
   body('name')
     .optional()
@@ -35,7 +34,6 @@ export const validateUserUpdate = [
   handleValidationErrors
 ];
 
-// Task validation
 export const validateTaskCreate = [
   body('title')
     .notEmpty()
@@ -84,7 +82,6 @@ export const validateTaskUpdate = [
   handleValidationErrors
 ];
 
-// Task query validation
 export const validateTaskQuery = [
   expressQuery('status')
     .optional()
@@ -109,7 +106,6 @@ export const validateTaskQuery = [
   handleValidationErrors
 ];
 
-// Journal validation
 export const validateJournalCreate = [
   body('entry')
     .notEmpty()
@@ -118,7 +114,6 @@ export const validateJournalCreate = [
   handleValidationErrors
 ];
 
-// Habit validation
 export const validateHabitCreate = [
   body('name')
     .notEmpty()

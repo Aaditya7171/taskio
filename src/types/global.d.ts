@@ -1,5 +1,3 @@
-// Global type declarations for Express and Multer
-
 declare global {
   namespace Express {
     namespace Multer {
