@@ -1,6 +1,7 @@
-import { sendEmail } from './emailService';
+import { sendEmail, escapeHtml } from './emailService';
 
 export const sendWelcomeAlertsEmail = async (email: string, name: string): Promise<void> => {
+  const safeName = escapeHtml(name);
   const subject = 'Task Reminders Activated - Welcome to Taskio Alerts';
 
   const htmlContent = `
@@ -29,7 +30,7 @@ export const sendWelcomeAlertsEmail = async (email: string, name: string): Promi
           <p>Your productivity assistant is now active</p>
         </div>
         <div class="content">
-          <h2>Hi ${name}! 👋</h2>
+          <h2>Hi ${safeName}! 👋</h2>
           <p>Thank you for enabling task reminders! You've just activated one of Taskio's most powerful productivity features.</p>
           <div class="feature">
             <h3>📅 How Reminders Work</h3>
@@ -108,6 +109,8 @@ export const sendTaskReminderEmail = async (
   taskTitle: string,
   daysOverdue: number
 ): Promise<void> => {
+  const safeName = escapeHtml(name);
+  const safeTaskTitle = escapeHtml(taskTitle);
   const subject = `Reminder: "${taskTitle}" is ${daysOverdue} day${daysOverdue > 1 ? 's' : ''} overdue`;
 
   const reminderMessages = {
@@ -128,7 +131,7 @@ export const sendTaskReminderEmail = async (
     <head>
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width, initial-scale=1.0">
-      <title>Task Reminder - ${taskTitle}</title>
+      <title>Task Reminder - ${safeTaskTitle}</title>
       <style>
         body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; line-height: 1.6; color: #333; margin: 0; padding: 0; background-color: #f8fafc; }
         .container { max-width: 600px; margin: 0 auto; background: white; border-radius: 12px; overflow: hidden; box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1); }
@@ -147,11 +150,11 @@ export const sendTaskReminderEmail = async (
           <p>${encouragements[daysOverdue as keyof typeof encouragements]}</p>
         </div>
         <div class="content">
-          <h2>Hi ${name}! 👋</h2>
+          <h2>Hi ${safeName}! 👋</h2>
           <p>${reminderMessages[daysOverdue as keyof typeof reminderMessages]}</p>
           <div class="task-card">
             <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px;">
-              <h3 style="margin: 0; color: #92400e;">📋 ${taskTitle}</h3>
+              <h3 style="margin: 0; color: #92400e;">📋 ${safeTaskTitle}</h3>
               <span class="overdue-badge">${daysOverdue} day${daysOverdue > 1 ? 's' : ''} overdue</span>
             </div>
             <p style="margin: 0; color: #92400e;">This task is waiting for your attention!</p>

@@ -1,5 +1,5 @@
 import { Request, Response } from 'express';
-import { randomUUID } from 'crypto';
+import { randomUUID, randomInt } from 'crypto';
 import bcrypt from 'bcryptjs';
 import jwt from 'jsonwebtoken';
 import { query } from '../config/database';
@@ -8,7 +8,7 @@ import { getJwtSecret, SAFE_USER_COLUMNS } from '../middleware/auth';
 import { sendPasswordResetEmail, send2FAEmail } from '../services/emailService';
 
 const generateOTP = (): string => {
-  return Math.floor(100000 + Math.random() * 900000).toString();
+  return randomInt(100000, 1000000).toString();
 };
 
 export const register = async (req: Request, res: Response): Promise<void> => {

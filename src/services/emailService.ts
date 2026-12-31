@@ -1,6 +1,15 @@
 const SENDGRID_API_KEY = process.env.SENDGRID_API_KEY;
 const FROM_EMAIL = 'verifytaskio@gmail.com';
 
+export const escapeHtml = (value: string): string => {
+  return value
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
+};
+
 const sendEmailViaSendGrid = async (
   to: string,
   subject: string,
@@ -77,6 +86,7 @@ export const sendEmail = async (
 };
 
 export const sendVerificationEmail = async (email: string, otp: string, name: string): Promise<void> => {
+  const safeName = escapeHtml(name);
   const subject = '[Taskio] Email Verification Required - Action Needed';
   const html = `
       <!DOCTYPE html>
@@ -198,7 +208,7 @@ export const sendVerificationEmail = async (email: string, otp: string, name: st
           <div class="header">
             <div class="logo">📋 Taskio</div>
             <h1 class="title">Email Verification Required</h1>
-            <p class="subtitle">Hello ${name}, please verify your email address to activate your account</p>
+            <p class="subtitle">Hello ${safeName}, please verify your email address to activate your account</p>
           </div>
           <div style="margin: 20px 0; padding: 20px; background: #f8fafc; border-radius: 8px; border-left: 4px solid #7c3aed;">
             <h3 style="margin: 0 0 10px 0; color: #1e293b;">Account Verification</h3>
@@ -276,6 +286,7 @@ Taskio Task Management Platform
 };
 
 export const sendPasswordResetEmail = async (email: string, otp: string, name: string): Promise<void> => {
+  const safeName = escapeHtml(name);
   const subject = 'Reset Your Password - Taskio';
   const html = `
       <!DOCTYPE html>
@@ -382,7 +393,7 @@ export const sendPasswordResetEmail = async (email: string, otp: string, name: s
           <div class="header">
             <div class="logo">🔐 Taskio</div>
             <h1 class="title">Reset Your Password</h1>
-            <p class="subtitle">Hi ${name}, use this code to reset your password</p>
+            <p class="subtitle">Hi ${safeName}, use this code to reset your password</p>
           </div>
           <div class="otp-container">
             <div class="otp-code">${otp}</div>
@@ -430,6 +441,7 @@ export const sendPasswordResetEmail = async (email: string, otp: string, name: s
 };
 
 export const send2FAEmail = async (email: string, otp: string, name: string): Promise<void> => {
+  const safeName = escapeHtml(name);
   const subject = 'Two-Factor Authentication Code - Taskio';
   const html = `
       <!DOCTYPE html>
@@ -536,7 +548,7 @@ export const send2FAEmail = async (email: string, otp: string, name: string): Pr
           <div class="header">
             <div class="logo">🛡️ Taskio</div>
             <h1 class="title">Two-Factor Authentication</h1>
-            <p class="subtitle">Hi ${name}, complete your secure login</p>
+            <p class="subtitle">Hi ${safeName}, complete your secure login</p>
           </div>
           <div class="otp-container">
             <div class="otp-code">${otp}</div>

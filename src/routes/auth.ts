@@ -41,6 +41,7 @@ router.post('/login', [
 router.post('/refresh', refreshToken);
 
 router.post('/verify-2fa', [
+  authRateLimit,
   body('userId')
     .notEmpty()
     .withMessage('User ID is required'),
@@ -51,6 +52,7 @@ router.post('/verify-2fa', [
 ], verify2FA);
 
 router.post('/forgot-password', [
+  authRateLimit,
   body('email')
     .isEmail()
     .normalizeEmail()
@@ -59,6 +61,7 @@ router.post('/forgot-password', [
 ], forgotPassword);
 
 router.post('/reset-password', [
+  authRateLimit,
   body('email')
     .isEmail()
     .normalizeEmail()
