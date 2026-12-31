@@ -15,7 +15,7 @@ interface HabitStreakCalendarProps {
 const HabitStreakCalendar: React.FC<HabitStreakCalendarProps> = ({
   habitId,
   isOpen,
-  onClose,
+  onClose
 }) => {
   const { data: habit, isLoading } = useHabit(habitId);
 
@@ -41,27 +41,25 @@ const HabitStreakCalendar: React.FC<HabitStreakCalendarProps> = ({
     );
   }
 
-  // Generate calendar data for the last 30 days
   const generateCalendarData = () => {
     const today = new Date();
     const days = [];
-    
+
     for (let i = 29; i >= 0; i--) {
       const date = new Date(today);
       date.setDate(date.getDate() - i);
-      
-      // Check if this date is in the completion history
+
       const isCompleted = habit.completion_history?.some(
         completion => new Date(completion.completed_date).toDateString() === date.toDateString()
       );
-      
+
       days.push({
         date,
         isCompleted,
-        isToday: date.toDateString() === today.toDateString(),
+        isToday: date.toDateString() === today.toDateString()
       });
     }
-    
+
     return days;
   };
 
@@ -98,7 +96,6 @@ const HabitStreakCalendar: React.FC<HabitStreakCalendarProps> = ({
         transition={{ duration: 0.2 }}
         className="space-y-6"
       >
-        {/* Stats Cards */}
         <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
           <Card className="p-4">
             <div className="flex items-center space-x-3">
@@ -143,12 +140,11 @@ const HabitStreakCalendar: React.FC<HabitStreakCalendarProps> = ({
           </Card>
         </div>
 
-        {/* Calendar Grid */}
         <Card className="p-6">
           <h3 className="text-lg font-semibold text-gray-900 dark:text-gray-100 mb-4">
             Last 30 Days
           </h3>
-          
+
           <div className="grid grid-cols-7 gap-2 mb-4">
             {['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'].map((day) => (
               <div
@@ -195,29 +191,28 @@ const HabitStreakCalendar: React.FC<HabitStreakCalendarProps> = ({
                 <span>Missed</span>
               </div>
             </div>
-            
+
             <Badge variant="primary">
               {completionRate}% success rate
             </Badge>
           </div>
         </Card>
 
-        {/* Motivational Message */}
         <Card className="p-4 bg-gradient-to-r from-primary-50 to-secondary-50 dark:from-primary-900/20 dark:to-secondary-900/20">
           <div className="text-center">
             <h4 className="font-medium text-gray-900 dark:text-gray-100 mb-2">
-              {habit.streak_count >= 21 
-                ? '🎉 Amazing! You\'re building a strong habit!'
+              {habit.streak_count >= 21
+                ? "Amazing! You're building a strong habit!"
                 : habit.streak_count >= 7
-                ? '🔥 Great progress! Keep the momentum going!'
+                ? 'Great progress! Keep the momentum going!'
                 : habit.streak_count >= 3
-                ? '💪 You\'re on the right track!'
-                : '🌱 Every journey starts with a single step!'
+                ? "You're on the right track!"
+                : 'Every journey starts with a single step!'
               }
             </h4>
             <p className="text-sm text-gray-600 dark:text-gray-400">
               {habit.streak_count >= 21
-                ? 'Research shows it takes 21+ days to form a habit. You\'re there!'
+                ? "Research shows it takes 21+ days to form a habit. You're there!"
                 : `${21 - habit.streak_count} more days to make this a solid habit!`
               }
             </p>

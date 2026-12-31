@@ -2,7 +2,6 @@ import React, { useEffect } from 'react';
 import { useForm } from 'react-hook-form';
 import { motion } from 'framer-motion';
 import { Target } from 'lucide-react';
-
 import { useHabit, useCreateHabit, useUpdateHabit, useDeleteHabit } from '@/hooks/useHabits';
 import Modal from '@/components/ui/Modal';
 import Button from '@/components/ui/Button';
@@ -29,7 +28,7 @@ const HabitModal: React.FC<HabitModalProps> = ({ habitId, isOpen, onClose }) => 
     register,
     handleSubmit,
     reset,
-    formState: { errors, isDirty },
+    formState: { errors, isDirty }
   } = useForm<HabitFormData>();
 
   const isEditing = !!habitId;
@@ -38,12 +37,12 @@ const HabitModal: React.FC<HabitModalProps> = ({ habitId, isOpen, onClose }) => 
     if (habit) {
       reset({
         name: habit.name,
-        description: habit.description || '',
+        description: habit.description || ''
       });
     } else {
       reset({
         name: '',
-        description: '',
+        description: ''
       });
     }
   }, [habit, reset]);
@@ -55,10 +54,9 @@ const HabitModal: React.FC<HabitModalProps> = ({ habitId, isOpen, onClose }) => 
       } else {
         await createHabitMutation.mutateAsync(data);
       }
-      
       onClose();
-    } catch (error) {
-      // Error handling is done in the mutation hooks
+    } catch {
+      return;
     }
   };
 
@@ -67,8 +65,8 @@ const HabitModal: React.FC<HabitModalProps> = ({ habitId, isOpen, onClose }) => 
       try {
         await deleteHabitMutation.mutateAsync(habitId);
         onClose();
-      } catch (error) {
-        // Error handling is done in the mutation hook
+      } catch {
+        return;
       }
     }
   };
@@ -96,7 +94,6 @@ const HabitModal: React.FC<HabitModalProps> = ({ habitId, isOpen, onClose }) => 
         transition={{ duration: 0.2 }}
       >
         <form onSubmit={handleSubmit(onSubmit)} className="space-y-6">
-          {/* Icon */}
           <div className="flex justify-center">
             <div className="w-16 h-16 bg-gradient-to-br from-primary-500 to-secondary-500 rounded-full flex items-center justify-center">
               <Target className="w-8 h-8 text-white" />
@@ -108,7 +105,7 @@ const HabitModal: React.FC<HabitModalProps> = ({ habitId, isOpen, onClose }) => 
               {isEditing ? 'Update Your Habit' : 'Build a New Habit'}
             </h3>
             <p className="text-sm text-gray-600 dark:text-gray-400">
-              {isEditing 
+              {isEditing
                 ? 'Make changes to your habit details'
                 : 'Start building a positive habit that will improve your life'
               }
@@ -118,7 +115,7 @@ const HabitModal: React.FC<HabitModalProps> = ({ habitId, isOpen, onClose }) => 
           <div className="space-y-4">
             <Input
               label="Habit Name"
-              {...register('name', { 
+              {...register('name', {
                 required: 'Habit name is required',
                 minLength: { value: 2, message: 'Habit name must be at least 2 characters' },
                 maxLength: { value: 100, message: 'Habit name must be less than 100 characters' }
@@ -147,10 +144,9 @@ const HabitModal: React.FC<HabitModalProps> = ({ habitId, isOpen, onClose }) => 
             </div>
           </div>
 
-          {/* Habit Tips */}
           <div className="bg-blue-50 dark:bg-blue-900/20 rounded-lg p-4">
             <h4 className="text-sm font-medium text-blue-900 dark:text-blue-200 mb-2">
-              💡 Tips for Success
+              Tips for Success
             </h4>
             <ul className="text-xs text-blue-800 dark:text-blue-300 space-y-1">
               <li>• Start small - aim for consistency over perfection</li>
@@ -160,7 +156,6 @@ const HabitModal: React.FC<HabitModalProps> = ({ habitId, isOpen, onClose }) => 
             </ul>
           </div>
 
-          {/* Current Streak Info */}
           {isEditing && habit && (
             <div className="bg-gray-50 dark:bg-dark-700 rounded-lg p-4">
               <div className="flex items-center justify-between">
@@ -197,7 +192,7 @@ const HabitModal: React.FC<HabitModalProps> = ({ habitId, isOpen, onClose }) => 
                 </Button>
               )}
             </div>
-            
+
             <div className="flex space-x-3">
               <Button
                 type="button"

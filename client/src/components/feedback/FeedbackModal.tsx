@@ -2,16 +2,15 @@ import React, { useState } from 'react';
 import { motion } from 'framer-motion';
 import { X, Send, Heart } from 'lucide-react';
 import { useAuth } from '@/contexts/AuthContext';
-import { useTheme } from '@/contexts/ThemeContext';
 import { useRating } from '@/contexts/RatingContext';
 import Modal from '@/components/ui/Modal';
 import Button from '@/components/ui/Button';
 import StarRating from '@/components/ui/StarRating';
 import SecureForm from '@/components/security/SecureForm';
-// import SecureInput from '@/components/security/SecureInput';
 import { toast } from 'react-hot-toast';
 import { sendFeedbackEmail } from '@/services/emailjs';
 import { sanitizeText } from '@/utils/security';
+import { cn } from '@/utils/cn';
 
 interface FeedbackModalProps {
   isOpen: boolean;
@@ -25,17 +24,14 @@ const FeedbackModal: React.FC<FeedbackModalProps> = ({
   onSuccess
 }) => {
   const { user } = useAuth();
-  const { theme } = useTheme();
   const { addRating } = useRating();
   const [rating, setRating] = useState(0);
   const [message, setMessage] = useState('');
   const [isSubmitting, setIsSubmitting] = useState(false);
 
-  const isDark = theme === 'dark';
-
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    
+
     if (rating === 0) {
       toast.error('Please select a rating');
       return;
@@ -50,16 +46,11 @@ const FeedbackModal: React.FC<FeedbackModalProps> = ({
 
     try {
       await sendFeedbackEmail(rating, user.name, user.email, message);
-
-      // Add rating to context for average calculation
       addRating(rating);
-
-      // Reset form
       setRating(0);
       setMessage('');
       onClose();
       onSuccess();
-
     } catch (error) {
       console.error('Failed to send feedback:', error);
       toast.error('Failed to send feedback. Please try again.');
@@ -87,14 +78,12 @@ const FeedbackModal: React.FC<FeedbackModalProps> = ({
         initial={{ opacity: 0, scale: 0.9 }}
         animate={{ opacity: 1, scale: 1 }}
         exit={{ opacity: 0, scale: 0.9 }}
-        transition={{ duration: 0.3, ease: "easeOut" }}
+        transition={{ duration: 0.3, ease: 'easeOut' }}
         className="relative"
       >
-        {/* Decorative Elements */}
         <div className="absolute -top-4 -left-4 w-8 h-8 bg-gradient-to-br from-pink-500 to-purple-600 rounded-full opacity-20 animate-pulse"></div>
         <div className="absolute -top-2 -right-2 w-6 h-6 bg-gradient-to-br from-blue-500 to-cyan-600 rounded-full opacity-30 animate-pulse delay-300"></div>
-        
-        {/* Header */}
+
         <div className="flex items-center justify-between mb-6">
           <div className="flex items-center space-x-3">
             <div className={cn(
@@ -113,7 +102,7 @@ const FeedbackModal: React.FC<FeedbackModalProps> = ({
               </p>
             </div>
           </div>
-          
+
           <button
             onClick={handleClose}
             disabled={isSubmitting}
@@ -124,7 +113,6 @@ const FeedbackModal: React.FC<FeedbackModalProps> = ({
         </div>
 
         <SecureForm onSubmit={handleSubmit} className="space-y-6">
-          {/* Rating Section */}
           <div className="text-center space-y-4">
             <div>
               <h3 className="text-lg font-semibold text-gray-900 dark:text-white mb-2">
@@ -156,14 +144,13 @@ const FeedbackModal: React.FC<FeedbackModalProps> = ({
               >
                 {rating === 1 && "We're sorry to hear that. Please tell us how we can improve."}
                 {rating === 2 && "Thanks for the feedback. We'd love to know how to do better."}
-                {rating === 3 && "Thank you! We appreciate your honest feedback."}
+                {rating === 3 && 'Thank you! We appreciate your honest feedback.'}
                 {rating === 4 && "Great! We're glad you're enjoying Taskio."}
                 {rating === 5 && "Awesome! We're thrilled you love using Taskio!"}
               </motion.p>
             )}
           </div>
 
-          {/* Message Section */}
           <div>
             <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
               Additional Comments (Optional)
@@ -182,11 +169,10 @@ const FeedbackModal: React.FC<FeedbackModalProps> = ({
                 'resize-none'
               )}
               disabled={isSubmitting}
-              maxLength={1000} // Limit message length
+              maxLength={1000}
             />
           </div>
 
-          {/* Submit Button */}
           <div className="flex justify-end space-x-3">
             <Button
               type="button"
@@ -211,11 +197,6 @@ const FeedbackModal: React.FC<FeedbackModalProps> = ({
       </motion.div>
     </Modal>
   );
-};
-
-// Helper function for className concatenation
-const cn = (...classes: (string | undefined | null | false)[]) => {
-  return classes.filter(Boolean).join(' ');
 };
 
 export default FeedbackModal;

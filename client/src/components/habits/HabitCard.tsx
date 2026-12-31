@@ -45,6 +45,12 @@ const HabitCard: React.FC<HabitCardProps> = ({ habit, onEdit, onShowCalendar }) 
     return 'bg-gray-100 dark:bg-gray-900/20';
   };
 
+  const nextMilestone =
+    habit.streak_count < 7 ? 7 :
+    habit.streak_count < 14 ? 14 :
+    habit.streak_count < 30 ? 30 :
+    habit.streak_count < 100 ? 100 : 365;
+
   return (
     <motion.div
       layout
@@ -54,15 +60,14 @@ const HabitCard: React.FC<HabitCardProps> = ({ habit, onEdit, onShowCalendar }) 
       whileHover={{ y: -2 }}
       transition={{ duration: 0.2 }}
     >
-      <Card 
+      <Card
         className={`p-6 cursor-pointer transition-all duration-200 group ${
-          habit.completed_today 
-            ? 'border-green-200 dark:border-green-800 bg-green-50 dark:bg-green-900/10' 
+          habit.completed_today
+            ? 'border-green-200 dark:border-green-800 bg-green-50 dark:bg-green-900/10'
             : 'hover:shadow-lg'
         }`}
         onClick={onEdit}
       >
-        {/* Header */}
         <div className="flex items-start justify-between mb-4">
           <div className="flex-1">
             <h3 className="font-semibold text-gray-900 dark:text-gray-100 mb-1">
@@ -74,21 +79,17 @@ const HabitCard: React.FC<HabitCardProps> = ({ habit, onEdit, onShowCalendar }) 
               </p>
             )}
           </div>
-          
+
           <Button
             variant="ghost"
             size="sm"
             className="p-1 opacity-0 group-hover:opacity-100 transition-opacity"
-            onClick={(e) => {
-              e.stopPropagation();
-              // Handle more options
-            }}
+            onClick={(e) => e.stopPropagation()}
           >
             <MoreHorizontal className="w-4 h-4" />
           </Button>
         </div>
 
-        {/* Streak Display */}
         <div className="flex items-center justify-between mb-4">
           <div className={`flex items-center space-x-2 px-3 py-2 rounded-lg ${getStreakBgColor(habit.streak_count)}`}>
             <Flame className={`w-5 h-5 ${getStreakColor(habit.streak_count)}`} />
@@ -100,7 +101,7 @@ const HabitCard: React.FC<HabitCardProps> = ({ habit, onEdit, onShowCalendar }) 
             </span>
           </div>
 
-          <Badge 
+          <Badge
             variant={habit.completed_today ? 'success' : 'gray'}
             className="flex items-center space-x-1"
           >
@@ -113,7 +114,6 @@ const HabitCard: React.FC<HabitCardProps> = ({ habit, onEdit, onShowCalendar }) 
           </Badge>
         </div>
 
-        {/* Action Buttons */}
         <div className="flex items-center space-x-2">
           <Button
             size="sm"
@@ -150,48 +150,31 @@ const HabitCard: React.FC<HabitCardProps> = ({ habit, onEdit, onShowCalendar }) 
           </Button>
         </div>
 
-        {/* Progress Indicator */}
         <div className="mt-4">
           <div className="flex items-center justify-between text-xs text-gray-500 dark:text-gray-400 mb-1">
             <span>Weekly Progress</span>
-            <span>5/7 days</span> {/* This would be dynamic */}
+            <span>5/7 days</span>
           </div>
           <div className="w-full bg-gray-200 dark:bg-dark-600 rounded-full h-2">
-            <div 
+            <div
               className="bg-primary-600 h-2 rounded-full transition-all duration-300"
-              style={{ width: '71%' }} // This would be dynamic
+              style={{ width: '71%' }}
             />
           </div>
         </div>
 
-        {/* Streak Milestones */}
         {habit.streak_count > 0 && (
           <div className="mt-3 pt-3 border-t border-gray-200 dark:border-dark-700">
             <div className="flex items-center justify-between text-xs">
               <span className="text-gray-500 dark:text-gray-400">Next milestone:</span>
               <span className="font-medium text-gray-700 dark:text-gray-300">
-                {habit.streak_count < 7 ? '7 days' :
-                 habit.streak_count < 14 ? '14 days' :
-                 habit.streak_count < 30 ? '30 days' :
-                 habit.streak_count < 100 ? '100 days' : '365 days'}
+                {nextMilestone} days
               </span>
             </div>
             <div className="w-full bg-gray-200 dark:bg-dark-600 rounded-full h-1 mt-1">
-              <div 
+              <div
                 className="bg-gradient-to-r from-primary-500 to-secondary-500 h-1 rounded-full transition-all duration-300"
-                style={{ 
-                  width: `${Math.min(100, (habit.streak_count % (
-                    habit.streak_count < 7 ? 7 :
-                    habit.streak_count < 14 ? 14 :
-                    habit.streak_count < 30 ? 30 :
-                    habit.streak_count < 100 ? 100 : 365
-                  )) / (
-                    habit.streak_count < 7 ? 7 :
-                    habit.streak_count < 14 ? 14 :
-                    habit.streak_count < 30 ? 30 :
-                    habit.streak_count < 100 ? 100 : 365
-                  ) * 100)}%`
-                }}
+                style={{ width: `${Math.min(100, ((habit.streak_count % nextMilestone) / nextMilestone) * 100)}%` }}
               />
             </div>
           </div>
