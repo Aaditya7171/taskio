@@ -18,7 +18,6 @@ interface ThemeProviderProps {
 
 export const ThemeProvider: React.FC<ThemeProviderProps> = ({ children }) => {
   const [theme, setTheme] = useState<Theme>(() => {
-    // Try cookies first, then localStorage as fallback
     const cookieTheme = themeCookies.getTheme() as Theme;
     const savedTheme = localStorage.getItem('taskio-theme') as Theme;
     return cookieTheme || savedTheme || 'dark';
@@ -26,29 +25,25 @@ export const ThemeProvider: React.FC<ThemeProviderProps> = ({ children }) => {
 
   useEffect(() => {
     const root = window.document.documentElement;
-    
-    // Remove previous theme classes
     root.classList.remove('dark', 'minimal');
-    
-    // Add current theme class
+
     if (theme === 'dark') {
       root.classList.add('dark');
     } else if (theme === 'minimal') {
       root.classList.add('minimal');
     }
-    
-    // Save to both cookies and localStorage
+
     themeCookies.setTheme(theme as 'dark' | 'light' | 'system');
     localStorage.setItem('taskio-theme', theme);
   }, [theme]);
 
   const toggleTheme = () => {
-    setTheme(prevTheme => prevTheme === 'dark' ? 'minimal' : 'dark');
+    setTheme(prevTheme => (prevTheme === 'dark' ? 'minimal' : 'dark'));
   };
 
   const value: ThemeContextType = {
     theme,
-    toggleTheme,
+    toggleTheme
   };
 
   return (

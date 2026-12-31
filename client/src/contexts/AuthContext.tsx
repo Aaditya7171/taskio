@@ -5,13 +5,6 @@ import { authApi } from '@/services/api';
 import { authCookies } from '@/utils/cookies';
 import { googleAuthService } from '@/services/googleAuth';
 
-// Temporarily disable Stack Auth to focus on JWT authentication
-// const stackApp = new StackClientApp({
-//   projectId: import.meta.env.VITE_STACK_PROJECT_ID || '',
-//   publishableClientKey: import.meta.env.VITE_STACK_PUBLISHABLE_CLIENT_KEY || '',
-//   baseUrl: import.meta.env.VITE_STACK_BASE_URL || 'https://api.stack-auth.com',
-// });
-
 interface AuthContextType {
   user: User | null;
   isLoading: boolean;
@@ -26,8 +19,6 @@ interface AuthContextType {
   updateUser: (userData: Partial<User>) => void;
   googleAuth: () => Promise<any>;
   setGoogleUser: (user: User) => void;
-  // Temporarily disabled Stack Auth
-  loginWithStack?: () => void;
 }
 
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
@@ -52,9 +43,6 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
   useEffect(() => {
     const initAuth = async () => {
       try {
-        // Google redirect result is handled by GoogleAuthRedirectHandler component
-
-        // Check for JWT token (cookies then localStorage fallback)
         const jwtToken = authCookies.getAuthToken() || localStorage.getItem('jwt-auth-token');
         if (jwtToken) {
           try {
@@ -62,24 +50,18 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
             if (response.data.success) {
               setUser(response.data.data);
               setAuthMethod('jwt');
-              // Migrate from localStorage to cookies if needed
               if (!authCookies.getAuthToken() && localStorage.getItem('jwt-auth-token')) {
                 authCookies.setAuthToken(jwtToken);
                 authCookies.setUserData(response.data.data);
                 localStorage.removeItem('jwt-auth-token');
               }
-              setIsLoading(false);
               return;
             }
-          } catch (error) {
-            // Clear both cookie and localStorage on error
+          } catch {
             authCookies.clearAuthCookies();
             localStorage.removeItem('jwt-auth-token');
           }
         }
-
-        // Stack Auth temporarily disabled
-        // Focus on JWT authentication for now
       } catch (error) {
         console.error('Auth initialization error:', error);
       } finally {
@@ -88,18 +70,7 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
     };
 
     initAuth();
-
-    // Stack Auth listener temporarily disabled
-
-    return () => {
-      // Cleanup if needed
-    };
   }, [authMethod]);
-
-  const loginWithStack = () => {
-    console.warn('Stack Auth temporarily disabled');
-    throw new Error('Stack Auth not available in this version');
-  };
 
   const loginWithJWT = async (email: string, password: string) => {
     try {
@@ -107,12 +78,10 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
       if (response.data.success) {
         const data = response.data.data;
 
-        // Check if 2FA is required
         if (data && 'requires2FA' in data && data.requires2FA) {
           return { requires2FA: true, userId: data.userId };
         }
 
-        // Normal login flow
         if (data && 'user' in data && 'token' in data) {
           authCookies.setAuthToken(data.token);
           authCookies.setUserData(data.user);
@@ -175,7 +144,6 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
 
   const logout = async () => {
     if (authMethod === 'jwt') {
-      // Clear both cookies and localStorage
       authCookies.clearAuthCookies();
       localStorage.removeItem('jwt-auth-token');
     }
@@ -188,7 +156,6 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
     if (user) {
       const updatedUser = { ...user, ...userData };
       setUser(updatedUser);
-      // Also update localStorage if using JWT
       if (authMethod === 'jwt') {
         localStorage.setItem('user', JSON.stringify(updatedUser));
       }
@@ -196,31 +163,20 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
   };
 
   const googleAuth = async () => {
-    try {
-      console.log('🔐 Starting Google authentication...');
+    const result = await googleAuthService.signInWithPopup();
 
-      const result = await googleAuthService.signInWithPopup();
-
-      if (result.success && result.user && result.token) {
-        setUser(result.user);
-        setAuthMethod('google');
-
-        console.log('✅ Google authentication successful');
-        return result;
-      } else {
-        throw new Error(result.error || 'Google authentication failed');
-      }
-    } catch (error: any) {
-      console.error('❌ Google authentication error:', error);
-      throw error;
+    if (result.success && result.user && result.token) {
+      setUser(result.user);
+      setAuthMethod('google');
+      return result;
     }
+
+    throw new Error(result.error || 'Google authentication failed');
   };
 
-  // Method to set user and auth method (for Google Auth button)
   const setGoogleUser = (user: User) => {
     setUser(user);
     setAuthMethod('google');
-    console.log('✅ Google user set in AuthContext:', user.email);
   };
 
   const value: AuthContextType = {
@@ -228,7 +184,6 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
     isLoading,
     isAuthenticated: !!user,
     authMethod,
-    loginWithStack,
     loginWithJWT,
     register,
     verify2FA,
@@ -237,7 +192,7 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
     logout,
     updateUser,
     googleAuth,
-    setGoogleUser,
+    setGoogleUser
   };
 
   return (
