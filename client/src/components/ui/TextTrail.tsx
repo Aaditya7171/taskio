@@ -138,24 +138,21 @@ const TextTrail: React.FC<TextTrailProps> = ({
   const ref = useRef<HTMLDivElement>(null);
   const { theme } = useTheme();
   const [webglFailed, setWebglFailed] = useState(false);
-  const [forceVisible, setForceVisible] = useState(true);
 
   const persistColor = useRef(hexToRgb(textColor || startColor).map((c) => c / 255));
   const targetColor = useRef([...persistColor.current]);
 
-  // Get theme-based colors
   const getThemeColors = () => {
     if (theme === 'dark') {
       return {
-        lavender: "#B19CD9", // Lavender color for Taskio
+        lavender: '#B19CD9',
         backgroundColor: 0x1a1a2e
       };
-    } else {
-      return {
-        lavender: "#6B46C1", // Dark purple for light theme
-        backgroundColor: 0xf8fafc
-      };
     }
+    return {
+      lavender: '#6B46C1',
+      backgroundColor: 0xf8fafc
+    };
   };
 
   const themeColors = getThemeColors();

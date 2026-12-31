@@ -8,11 +8,11 @@ interface TooltipProps {
   delay?: number;
 }
 
-const Tooltip: React.FC<TooltipProps> = ({ 
-  content, 
-  children, 
+const Tooltip: React.FC<TooltipProps> = ({
+  content,
+  children,
   position = 'top',
-  delay = 500 
+  delay = 500
 }) => {
   const [isVisible, setIsVisible] = useState(false);
   const [timeoutId, setTimeoutId] = useState<NodeJS.Timeout | null>(null);
@@ -34,8 +34,6 @@ const Tooltip: React.FC<TooltipProps> = ({
 
   const getPositionClasses = () => {
     switch (position) {
-      case 'top':
-        return 'bottom-full left-1/2 transform -translate-x-1/2 mb-2';
       case 'bottom':
         return 'top-full left-1/2 transform -translate-x-1/2 mt-2';
       case 'left':
@@ -48,7 +46,7 @@ const Tooltip: React.FC<TooltipProps> = ({
   };
 
   return (
-    <div 
+    <div
       className="relative inline-block"
       onMouseEnter={showTooltip}
       onMouseLeave={hideTooltip}
@@ -64,8 +62,7 @@ const Tooltip: React.FC<TooltipProps> = ({
             className={`absolute z-50 px-2 py-1 text-xs font-medium text-white bg-gray-900 dark:bg-gray-700 rounded shadow-lg whitespace-nowrap ${getPositionClasses()}`}
           >
             {content}
-            {/* Arrow */}
-            <div 
+            <div
               className={`absolute w-2 h-2 bg-gray-900 dark:bg-gray-700 transform rotate-45 ${
                 position === 'top' ? 'top-full left-1/2 -translate-x-1/2 -mt-1' :
                 position === 'bottom' ? 'bottom-full left-1/2 -translate-x-1/2 -mb-1' :

@@ -3,7 +3,6 @@ import { useNavigate, useSearchParams } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import { Mail, ArrowLeft, CheckCircle, AlertCircle, RefreshCw } from 'lucide-react';
 import { useAuth } from '@/contexts/AuthContext';
-// import { useTheme } from '@/contexts/ThemeContext'; // Commented out as not used
 import Button from '@/components/ui/Button';
 import Input from '@/components/ui/Input';
 import Card from '@/components/ui/Card';
@@ -12,7 +11,6 @@ import { toast } from 'react-hot-toast';
 
 const EmailVerificationPage: React.FC = () => {
   const { user, updateUser } = useAuth();
-  // const { theme } = useTheme(); // Commented out as not used
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
   const redirectTo = searchParams.get('redirect') || '/profile';
@@ -25,21 +23,22 @@ const EmailVerificationPage: React.FC = () => {
   const [hasInitialSend, setHasInitialSend] = useState(false);
 
   useEffect(() => {
-    // Check if user is already verified
     if (user?.email_verified) {
       setIsVerified(true);
-      setTimeout(() => {
+      const timer = setTimeout(() => {
         navigate(redirectTo);
       }, 2000);
+      return () => clearTimeout(timer);
     }
+    return undefined;
   }, [user, navigate, redirectTo]);
 
   useEffect(() => {
-    // Countdown timer for resend button
     if (countdown > 0) {
       const timer = setTimeout(() => setCountdown(countdown - 1), 1000);
       return () => clearTimeout(timer);
     }
+    return undefined;
   }, [countdown]);
 
   const handleSendVerification = async () => {
@@ -52,8 +51,8 @@ const EmailVerificationPage: React.FC = () => {
     try {
       await emailApi.sendVerification();
       toast.success('Verification code sent to your email!');
-      setCountdown(60); // 60 second cooldown
-      setHasInitialSend(true); // Mark that we've sent at least one code
+      setCountdown(60);
+      setHasInitialSend(true);
     } catch (error: any) {
       console.error('Send verification error:', error);
       toast.error(error.response?.data?.error || 'Failed to send verification email');
@@ -64,7 +63,7 @@ const EmailVerificationPage: React.FC = () => {
 
   const handleVerifyEmail = async (e: React.FormEvent) => {
     e.preventDefault();
-    
+
     if (!otp || otp.length !== 6) {
       toast.error('Please enter a valid 6-digit code');
       return;
@@ -73,16 +72,14 @@ const EmailVerificationPage: React.FC = () => {
     setIsVerifying(true);
     try {
       await emailApi.verifyEmail(otp);
-      
-      // Update user context
+
       if (user) {
         updateUser({ ...user, email_verified: true });
       }
-      
+
       setIsVerified(true);
       toast.success('Email verified successfully!');
-      
-      // Redirect after success
+
       setTimeout(() => {
         navigate(redirectTo);
       }, 2000);
@@ -134,7 +131,6 @@ const EmailVerificationPage: React.FC = () => {
           transition={{ duration: 0.5 }}
         >
           <Card className="p-8">
-            {/* Header */}
             <div className="text-center mb-8">
               <div className="w-16 h-16 bg-purple-100 dark:bg-purple-900/30 rounded-full flex items-center justify-center mx-auto mb-4">
                 <Mail className="w-8 h-8 text-purple-600 dark:text-purple-400" />
@@ -143,14 +139,13 @@ const EmailVerificationPage: React.FC = () => {
                 Verify Your Email
               </h1>
               <p className="text-gray-600 dark:text-gray-400 text-sm">
-                {hasInitialSend ? "We've sent a verification code to" : "Ready to verify your email address"}
+                {hasInitialSend ? "We've sent a verification code to" : 'Ready to verify your email address'}
               </p>
               <p className="text-purple-600 dark:text-purple-400 font-medium">
                 {user?.email}
               </p>
             </div>
 
-            {/* Verification Form */}
             <form onSubmit={handleVerifyEmail} className="space-y-6">
               <div>
                 <Input
@@ -178,10 +173,9 @@ const EmailVerificationPage: React.FC = () => {
               </Button>
             </form>
 
-            {/* Send/Resend Section */}
             <div className="mt-6 text-center">
               <p className="text-sm text-gray-600 dark:text-gray-400 mb-3">
-                {hasInitialSend ? "Didn't receive the code?" : "Click below to send verification code"}
+                {hasInitialSend ? "Didn't receive the code?" : 'Click below to send verification code'}
               </p>
               <Button
                 variant="ghost"
@@ -205,7 +199,6 @@ const EmailVerificationPage: React.FC = () => {
               </Button>
             </div>
 
-            {/* Back Button */}
             <div className="mt-8 pt-6 border-t border-gray-200 dark:border-gray-700">
               <Button
                 variant="ghost"
@@ -218,7 +211,6 @@ const EmailVerificationPage: React.FC = () => {
               </Button>
             </div>
 
-            {/* Help Text */}
             <div className="mt-6 p-4 bg-blue-50 dark:bg-blue-900/20 rounded-lg">
               <div className="flex items-start">
                 <AlertCircle className="w-5 h-5 text-blue-600 dark:text-blue-400 mt-0.5 mr-3 flex-shrink-0" />

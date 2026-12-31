@@ -16,23 +16,23 @@ import WorkloadChart from '@/components/analytics/WorkloadChart';
 
 const AnalyticsPage: React.FC = () => {
   const [timeRange, setTimeRange] = useState<number>(30);
-  
-  const { 
-    data: insights, 
-    isLoading: insightsLoading, 
-    error: insightsError 
+
+  const {
+    data: insights,
+    isLoading: insightsLoading,
+    error: insightsError
   } = useProductivityInsights(timeRange);
-  
-  const { 
-    data: workload, 
-    isLoading: workloadLoading, 
-    error: workloadError 
+
+  const {
+    data: workload,
+    isLoading: workloadLoading,
+    error: workloadError
   } = useWorkloadAnalysis();
 
   const timeRangeOptions = [
     { value: 7, label: '7 Days' },
     { value: 30, label: '30 Days' },
-    { value: 90, label: '90 Days' },
+    { value: 90, label: '90 Days' }
   ];
 
   const stats = insights ? [
@@ -42,17 +42,17 @@ const AnalyticsPage: React.FC = () => {
       icon: Target,
       color: 'text-orange-600',
       bgColor: 'bg-orange-100 dark:bg-orange-900/20',
-      suffix: 'days',
+      suffix: 'days'
     },
     {
       title: 'Avg. Completion Time',
-      value: insights.completion_time?.avg_completion_hours 
+      value: insights.completion_time?.avg_completion_hours
         ? Math.round(insights.completion_time.avg_completion_hours * 10) / 10
         : 0,
       icon: Clock,
       color: 'text-blue-600',
       bgColor: 'bg-blue-100 dark:bg-blue-900/20',
-      suffix: 'hours',
+      suffix: 'hours'
     },
     {
       title: 'Total Habits',
@@ -60,7 +60,7 @@ const AnalyticsPage: React.FC = () => {
       icon: TrendingUp,
       color: 'text-green-600',
       bgColor: 'bg-green-100 dark:bg-green-900/20',
-      suffix: 'habits',
+      suffix: 'habits'
     },
     {
       title: 'Overdue Tasks',
@@ -68,8 +68,8 @@ const AnalyticsPage: React.FC = () => {
       icon: Calendar,
       color: 'text-red-600',
       bgColor: 'bg-red-100 dark:bg-red-900/20',
-      suffix: 'tasks',
-    },
+      suffix: 'tasks'
+    }
   ] : [];
 
   if (insightsError || workloadError) {
@@ -86,7 +86,6 @@ const AnalyticsPage: React.FC = () => {
 
   return (
     <div className="space-y-6">
-      {/* Header */}
       <motion.div
         initial={{ opacity: 0, y: 20 }}
         animate={{ opacity: 1, y: 0 }}
@@ -120,7 +119,6 @@ const AnalyticsPage: React.FC = () => {
         </div>
       </motion.div>
 
-      {/* Stats Grid */}
       {!insightsLoading && stats.length > 0 && (
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
           {stats.map((stat, index) => (
@@ -150,9 +148,7 @@ const AnalyticsPage: React.FC = () => {
         </div>
       )}
 
-      {/* Charts Grid */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-        {/* Productivity Trend */}
         <motion.div
           initial={{ opacity: 0, x: -20 }}
           animate={{ opacity: 1, x: 0 }}
@@ -165,7 +161,7 @@ const AnalyticsPage: React.FC = () => {
               </h2>
               <BarChart3 className="w-5 h-5 text-gray-400" />
             </div>
-            
+
             {insightsLoading ? (
               <div className="flex items-center justify-center h-64">
                 <div className="animate-spin rounded-full h-6 w-6 border-b-2 border-primary-600"></div>
@@ -176,7 +172,6 @@ const AnalyticsPage: React.FC = () => {
           </Card>
         </motion.div>
 
-        {/* Priority Distribution */}
         <motion.div
           initial={{ opacity: 0, x: 20 }}
           animate={{ opacity: 1, x: 0 }}
@@ -189,7 +184,7 @@ const AnalyticsPage: React.FC = () => {
               </h2>
               <Target className="w-5 h-5 text-gray-400" />
             </div>
-            
+
             {insightsLoading ? (
               <div className="flex items-center justify-center h-64">
                 <div className="animate-spin rounded-full h-6 w-6 border-b-2 border-primary-600"></div>
@@ -200,7 +195,6 @@ const AnalyticsPage: React.FC = () => {
           </Card>
         </motion.div>
 
-        {/* Most Productive Hours */}
         <motion.div
           initial={{ opacity: 0, x: -20 }}
           animate={{ opacity: 1, x: 0 }}
@@ -213,7 +207,7 @@ const AnalyticsPage: React.FC = () => {
               </h2>
               <Clock className="w-5 h-5 text-gray-400" />
             </div>
-            
+
             {insightsLoading ? (
               <div className="flex items-center justify-center h-64">
                 <div className="animate-spin rounded-full h-6 w-6 border-b-2 border-primary-600"></div>
@@ -224,7 +218,6 @@ const AnalyticsPage: React.FC = () => {
           </Card>
         </motion.div>
 
-        {/* Workload Analysis */}
         <motion.div
           initial={{ opacity: 0, x: 20 }}
           animate={{ opacity: 1, x: 0 }}
@@ -237,7 +230,7 @@ const AnalyticsPage: React.FC = () => {
               </h2>
               <Calendar className="w-5 h-5 text-gray-400" />
             </div>
-            
+
             {workloadLoading ? (
               <div className="flex items-center justify-center h-64">
                 <div className="animate-spin rounded-full h-6 w-6 border-b-2 border-primary-600"></div>
@@ -249,7 +242,6 @@ const AnalyticsPage: React.FC = () => {
         </motion.div>
       </div>
 
-      {/* Habits Performance */}
       {!insightsLoading && insights?.habit_stats && insights.habit_stats.length > 0 && (
         <motion.div
           initial={{ opacity: 0, y: 20 }}
@@ -260,7 +252,7 @@ const AnalyticsPage: React.FC = () => {
             <h2 className="text-lg font-semibold text-gray-900 dark:text-gray-100 mb-4">
               Habit Performance
             </h2>
-            
+
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
               {insights.habit_stats.slice(0, 6).map((habit, index) => (
                 <motion.div
