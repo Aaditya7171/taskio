@@ -7,21 +7,17 @@ interface NotesDisplayProps {
 }
 
 const NotesDisplay: React.FC<NotesDisplayProps> = ({ content, className = '' }) => {
-  // Function to detect and convert URLs to clickable links
   const linkifyText = (text: string) => {
-    // Regular expression to match URLs
     const urlRegex = /(https?:\/\/[^\s]+|www\.[^\s]+|[^\s]+\.[a-z]{2,}(?:\/[^\s]*)?)/gi;
-    
     const parts = text.split(urlRegex);
-    
+
     return parts.map((part, index) => {
       if (urlRegex.test(part)) {
-        // Ensure the URL has a protocol
-        let href = part;
-        if (!part.startsWith('http://') && !part.startsWith('https://')) {
-          href = `https://${part}`;
-        }
-        
+        const href =
+          !part.startsWith('http://') && !part.startsWith('https://')
+            ? `https://${part}`
+            : part;
+
         return (
           <a
             key={index}
@@ -39,10 +35,8 @@ const NotesDisplay: React.FC<NotesDisplayProps> = ({ content, className = '' }) 
     });
   };
 
-  // Function to process text with line breaks and links
   const processText = (text: string) => {
     const lines = text.split('\n');
-    
     return lines.map((line, lineIndex) => (
       <React.Fragment key={lineIndex}>
         {linkifyText(line)}

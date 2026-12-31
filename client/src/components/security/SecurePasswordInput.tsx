@@ -1,8 +1,8 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useId } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Eye, EyeOff, LucideIcon } from 'lucide-react';
 import { useTheme } from '@/contexts/ThemeContext';
-import { validatePassword, sanitizeText } from '@/utils/security';
+import { validatePassword } from '@/utils/security';
 import { cn } from '@/utils/cn';
 
 interface SecurePasswordInputProps extends Omit<React.InputHTMLAttributes<HTMLInputElement>, 'type'> {
@@ -32,72 +32,43 @@ const SecurePasswordInput = React.forwardRef<HTMLInputElement, SecurePasswordInp
   ...props
 }, ref) => {
   const [showPassword, setShowPassword] = useState(false);
-  const [inputValue, setInputValue] = useState<string>(value as string || '');
-  const [isValid, setIsValid] = useState<boolean>(true);
+  const [inputValue, setInputValue] = useState<string>((value as string) || '');
   const [validationError, setValidationError] = useState<string>('');
   const { theme } = useTheme();
+  const generatedId = useId();
   const isDark = theme === 'dark';
 
-  // Validate password when value changes
   useEffect(() => {
     if (requireValidation && inputValue) {
       const valid = validatePassword(inputValue);
-      setIsValid(valid);
-      
-      if (onValidationChange) {
-        onValidationChange(valid);
-      }
-
-      if (!valid) {
-        setValidationError('Password must be at least 8 characters with uppercase, lowercase, and number');
-      } else {
-        setValidationError('');
-      }
+      onValidationChange?.(valid);
+      setValidationError(
+        valid ? '' : 'Password must be at least 8 characters with uppercase, lowercase, and number'
+      );
     } else {
-      setIsValid(true);
       setValidationError('');
-      if (onValidationChange) {
-        onValidationChange(true);
-      }
+      onValidationChange?.(true);
     }
   }, [inputValue, requireValidation, onValidationChange]);
 
-  const togglePasswordVisibility = () => {
-    setShowPassword(prev => !prev);
-  };
-
   const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const rawValue = e.target.value;
-    // Don't sanitize password input as it may contain special characters
-    setInputValue(rawValue);
-
-    // Call the original onChange handler with the event (for react-hook-form compatibility)
-    if (onChange) {
-      onChange(e);
-    }
+    setInputValue(e.target.value);
+    onChange?.(e);
   };
 
-  // Theme-based colors
-  const getColors = () => {
-    if (isDark) {
-      return {
+  const colors = isDark
+    ? {
         eyeColor: 'text-purple-400',
-        hoverColor: 'text-pink-400',
         glowColor: 'rgba(177, 156, 217, 0.5)',
         hoverGlowColor: 'rgba(236, 72, 153, 0.7)'
-      };
-    } else {
-      return {
+      }
+    : {
         eyeColor: 'text-purple-600',
-        hoverColor: 'text-pink-600',
         glowColor: 'rgba(124, 58, 237, 0.5)',
         hoverGlowColor: 'rgba(219, 39, 119, 0.7)'
       };
-    }
-  };
 
-  const colors = getColors();
-  const inputId = id || `secure-password-input-${Math.random().toString(36).substr(2, 9)}`;
+  const inputId = id || generatedId;
 
   return (
     <div className="w-full">
@@ -111,7 +82,7 @@ const SecurePasswordInput = React.forwardRef<HTMLInputElement, SecurePasswordInp
       )}
       <div className="relative">
         {icon && React.createElement(icon, {
-          className: "absolute left-3 top-1/2 transform -translate-y-1/2 w-4 h-4 text-gray-400"
+          className: 'absolute left-3 top-1/2 transform -translate-y-1/2 w-4 h-4 text-gray-400'
         })}
         <input
           ref={ref}
@@ -131,25 +102,21 @@ const SecurePasswordInput = React.forwardRef<HTMLInputElement, SecurePasswordInp
           )}
           {...props}
         />
-        
+
         <AnimatePresence mode="wait" initial={false}>
           <motion.button
             key={showPassword ? 'visible' : 'hidden'}
             initial={{ opacity: 0, scale: 0.8, rotate: -10 }}
-            animate={{ 
-              opacity: 1, 
-              scale: 1, 
+            animate={{
+              opacity: 1,
+              scale: 1,
               rotate: 0,
               filter: `drop-shadow(0 0 3px ${colors.glowColor})`
             }}
             exit={{ opacity: 0, scale: 0.8, rotate: 10 }}
-            transition={{ 
-              type: 'spring', 
-              stiffness: 300, 
-              damping: 15 
-            }}
+            transition={{ type: 'spring', stiffness: 300, damping: 15 }}
             type="button"
-            onClick={togglePasswordVisibility}
+            onClick={() => setShowPassword(prev => !prev)}
             className={cn(
               'absolute right-5 top-[35%] transform -translate-y-1/2',
               'p-1 rounded-full',
@@ -161,59 +128,44 @@ const SecurePasswordInput = React.forwardRef<HTMLInputElement, SecurePasswordInp
             )}
             aria-label={showPassword ? hidePasswordLabel : showPasswordLabel}
             title={showPassword ? hidePasswordLabel : showPasswordLabel}
-            whileHover={{ 
+            whileHover={{
               scale: 1.1,
-              filter: `drop-shadow(0 0 5px ${colors.hoverGlowColor})`,
-              className: colors.hoverColor
+              filter: `drop-shadow(0 0 5px ${colors.hoverGlowColor})`
             }}
             whileTap={{ scale: 0.95 }}
           >
-            {showPassword ? (
-              <Eye className="w-5 h-5" />
-            ) : (
-              <EyeOff className="w-5 h-5" />
-            )}
-            
-            {/* Animated rays */}
+            {showPassword ? <Eye className="w-5 h-5" /> : <EyeOff className="w-5 h-5" />}
+
             {showPassword && (
-              <>
-                <motion.div
-                  className="absolute inset-0 pointer-events-none"
-                  initial={{ opacity: 0 }}
-                  animate={{ opacity: 1 }}
-                  exit={{ opacity: 0 }}
-                >
-                  {[...Array(6)].map((_, i) => (
-                    <motion.div
-                      key={i}
-                      className={cn(
-                        "absolute w-1 h-1 rounded-full bg-gradient-to-r",
-                        isDark ? "from-purple-400 to-pink-400" : "from-purple-600 to-pink-600"
-                      )}
-                      style={{
-                        left: '50%',
-                        top: '50%',
-                        transformOrigin: 'center',
-                        transform: `rotate(${i * 60}deg) translateX(10px)`,
-                      }}
-                      animate={{
-                        opacity: [0.7, 1, 0.7],
-                        scale: [1, 1.2, 1],
-                      }}
-                      transition={{
-                        duration: 1.5,
-                        repeat: Infinity,
-                        delay: i * 0.2,
-                      }}
-                    />
-                  ))}
-                </motion.div>
-              </>
+              <motion.div
+                className="absolute inset-0 pointer-events-none"
+                initial={{ opacity: 0 }}
+                animate={{ opacity: 1 }}
+                exit={{ opacity: 0 }}
+              >
+                {[...Array(6)].map((_, i) => (
+                  <motion.div
+                    key={i}
+                    className={cn(
+                      'absolute w-1 h-1 rounded-full bg-gradient-to-r',
+                      isDark ? 'from-purple-400 to-pink-400' : 'from-purple-600 to-pink-600'
+                    )}
+                    style={{
+                      left: '50%',
+                      top: '50%',
+                      transformOrigin: 'center',
+                      transform: `rotate(${i * 60}deg) translateX(10px)`
+                    }}
+                    animate={{ opacity: [0.7, 1, 0.7], scale: [1, 1.2, 1] }}
+                    transition={{ duration: 1.5, repeat: Infinity, delay: i * 0.2 }}
+                  />
+                ))}
+              </motion.div>
             )}
           </motion.button>
         </AnimatePresence>
       </div>
-      
+
       {(validationError || error) && (
         <p className="mt-1 text-sm text-red-600 dark:text-red-400">
           {validationError || error}

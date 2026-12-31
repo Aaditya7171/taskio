@@ -13,10 +13,6 @@ interface SecureInputProps extends Omit<React.InputHTMLAttributes<HTMLInputEleme
   onValidationChange?: (isValid: boolean) => void;
 }
 
-/**
- * A secure input component that automatically sanitizes input
- * and validates against common attack patterns
- */
 const SecureInput = React.forwardRef<HTMLInputElement, SecureInputProps>(({
   label,
   error,
@@ -30,19 +26,13 @@ const SecureInput = React.forwardRef<HTMLInputElement, SecureInputProps>(({
   value,
   ...props
 }, ref) => {
-  const [inputValue, setInputValue] = useState<string>(value as string || '');
-  const [isValid, setIsValid] = useState<boolean>(true);
+  const [inputValue, setInputValue] = useState<string>((value as string) || '');
   const [validationError, setValidationError] = useState<string>('');
 
-  // Validate input when value changes
   useEffect(() => {
     if (inputValue) {
       const valid = validateInput(inputValue, validationType);
-      setIsValid(valid);
-      
-      if (onValidationChange) {
-        onValidationChange(valid);
-      }
+      onValidationChange?.(valid);
 
       if (!valid) {
         switch (validationType) {
@@ -71,25 +61,16 @@ const SecureInput = React.forwardRef<HTMLInputElement, SecureInputProps>(({
         setValidationError('');
       }
     } else {
-      setIsValid(true);
       setValidationError('');
-      if (onValidationChange) {
-        onValidationChange(true);
-      }
+      onValidationChange?.(true);
     }
   }, [inputValue, validationType, onValidationChange]);
 
   const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const rawValue = e.target.value;
-    
-    // For password fields, don't sanitize the input
     const sanitizedValue = props.type === 'password' ? rawValue : sanitizeText(rawValue);
-    
     setInputValue(sanitizedValue);
-    
-    if (onChange) {
-      onChange(sanitizedValue);
-    }
+    onChange?.(sanitizedValue);
   };
 
   return (
