@@ -6,6 +6,7 @@ import { query } from '../config/database';
 import { ApiResponse } from '../types';
 import { getJwtSecret, SAFE_USER_COLUMNS } from '../middleware/auth';
 import { sendPasswordResetEmail, send2FAEmail } from '../services/emailService';
+import { verifyFirebaseIdToken } from '../config/firebaseAdmin';
 
 const generateOTP = (): string => {
   return randomInt(100000, 1000000).toString();
@@ -450,17 +451,33 @@ export const resetPassword = async (req: Request, res: Response): Promise<void> 
 
 export const googleAuth = async (req: Request, res: Response): Promise<void> => {
   try {
-    const { googleUser, idToken } = req.body;
+    const { idToken } = req.body;
 
-    if (!googleUser || !idToken) {
+    if (!idToken || typeof idToken !== 'string') {
       res.status(400).json({
         success: false,
-        error: 'Google user data and ID token are required'
+        error: 'ID token is required'
       } as ApiResponse);
       return;
     }
 
-    const { uid, email, displayName, photoURL, emailVerified } = googleUser;
+    let decodedToken;
+    try {
+      decodedToken = await verifyFirebaseIdToken(idToken);
+    } catch (verifyError: any) {
+      console.error('Firebase token verification failed:', verifyError?.message || verifyError);
+      res.status(401).json({
+        success: false,
+        error: 'Invalid or expired Google ID token'
+      } as ApiResponse);
+      return;
+    }
+
+    const uid = decodedToken.uid;
+    const email = decodedToken.email;
+    const displayName = decodedToken.name || email?.split('@')[0] || 'User';
+    const photoURL = decodedToken.picture || null;
+    const emailVerified = Boolean(decodedToken.email_verified);
 
     if (!email) {
       res.status(400).json({
@@ -470,47 +487,73 @@ export const googleAuth = async (req: Request, res: Response): Promise<void> => 
       return;
     }
 
-    const existingUserResult = await query(
-      'SELECT id FROM users WHERE email = $1 OR google_id = $2',
-      [email, uid]
+    const byGoogleId = await query(
+      `SELECT ${SAFE_USER_COLUMNS} FROM users WHERE google_id = $1`,
+      [uid]
     );
 
     let user;
 
-    if (existingUserResult.rows.length > 0) {
-      user = existingUserResult.rows[0];
-
-      await query(
+    if (byGoogleId.rows.length > 0) {
+      const existing = byGoogleId.rows[0];
+      const updated = await query(
         `UPDATE users
-         SET google_id = $1,
-             profile_picture_url = COALESCE(profile_picture_url, $2),
-             email_verified = CASE WHEN email_verified = false THEN $3 ELSE email_verified END,
+         SET profile_picture_url = COALESCE(profile_picture_url, $1),
+             email_verified = CASE WHEN email_verified = false THEN $2 ELSE email_verified END,
              updated_at = CURRENT_TIMESTAMP
-         WHERE id = $4`,
-        [uid, photoURL, emailVerified, user.id]
+         WHERE id = $3
+         RETURNING ${SAFE_USER_COLUMNS}`,
+        [photoURL, emailVerified, existing.id]
       );
-
-      const updatedUserResult = await query(
-        `SELECT ${SAFE_USER_COLUMNS} FROM users WHERE id = $1`,
-        [user.id]
-      );
-      user = updatedUserResult.rows[0];
+      user = updated.rows[0];
     } else {
-      const userId = randomUUID();
-
-      await query(
-        `INSERT INTO users (
-          id, google_id, name, email, profile_picture_url,
-          email_verified, created_at, updated_at
-        ) VALUES ($1, $2, $3, $4, $5, $6, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP)`,
-        [userId, uid, displayName, email, photoURL, emailVerified]
+      const byEmail = await query(
+        `SELECT id, google_id FROM users WHERE email = $1`,
+        [email]
       );
 
-      const newUserResult = await query(
-        `SELECT ${SAFE_USER_COLUMNS} FROM users WHERE id = $1`,
-        [userId]
-      );
-      user = newUserResult.rows[0];
+      if (byEmail.rows.length > 0) {
+        const existing = byEmail.rows[0];
+
+        if (!emailVerified) {
+          res.status(403).json({
+            success: false,
+            error: 'Verified Google email is required to link an existing account'
+          } as ApiResponse);
+          return;
+        }
+
+        if (existing.google_id && existing.google_id !== uid) {
+          res.status(409).json({
+            success: false,
+            error: 'Email is already linked to another Google account'
+          } as ApiResponse);
+          return;
+        }
+
+        const updated = await query(
+          `UPDATE users
+           SET google_id = $1,
+               profile_picture_url = COALESCE(profile_picture_url, $2),
+               email_verified = TRUE,
+               updated_at = CURRENT_TIMESTAMP
+           WHERE id = $3
+           RETURNING ${SAFE_USER_COLUMNS}`,
+          [uid, photoURL, existing.id]
+        );
+        user = updated.rows[0];
+      } else {
+        const userId = randomUUID();
+        const created = await query(
+          `INSERT INTO users (
+            id, google_id, name, email, profile_picture_url,
+            email_verified, created_at, updated_at
+          ) VALUES ($1, $2, $3, $4, $5, $6, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP)
+          RETURNING ${SAFE_USER_COLUMNS}`,
+          [userId, uid, displayName, email, photoURL, emailVerified]
+        );
+        user = created.rows[0];
+      }
     }
 
     const token = jwt.sign(

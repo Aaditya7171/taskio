@@ -77,15 +77,6 @@ router.post('/reset-password', [
 
 router.post('/google', [
   authRateLimit,
-  body('googleUser')
-    .notEmpty()
-    .withMessage('Google user data is required'),
-  body('googleUser.email')
-    .isEmail()
-    .withMessage('Valid email is required'),
-  body('googleUser.uid')
-    .notEmpty()
-    .withMessage('Google UID is required'),
   body('idToken')
     .notEmpty()
     .withMessage('ID token is required'),
