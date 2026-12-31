@@ -8,6 +8,7 @@ interface CardProps {
   hover?: boolean;
   padding?: 'none' | 'sm' | 'md' | 'lg';
   onClick?: () => void;
+  onDoubleClick?: React.MouseEventHandler<HTMLDivElement>;
   enableAnimation?: boolean;
 }
 
@@ -17,13 +18,14 @@ const Card: React.FC<CardProps> = ({
   hover = false,
   padding = 'md',
   onClick,
-  enableAnimation = true,
+  onDoubleClick,
+  enableAnimation = true
 }) => {
   const paddingClasses = {
     none: '',
     sm: 'p-4',
     md: 'p-6',
-    lg: 'p-8',
+    lg: 'p-8'
   };
 
   const cardContent = (
@@ -36,18 +38,18 @@ const Card: React.FC<CardProps> = ({
         className
       )}
       onClick={onClick}
+      onDoubleClick={onDoubleClick}
     >
-      {/* Gradient overlay on hover */}
       <div className="absolute inset-0 bg-gradient-to-br from-pink-500/5 via-purple-500/5 to-blue-500/5 opacity-0 group-hover:opacity-100 transition-opacity duration-300 pointer-events-none" />
 
-      {/* Content */}
       <div className="relative z-10">
         {children}
       </div>
 
-      {/* Animated border */}
-      <div className="absolute inset-0 rounded-xl bg-gradient-to-r from-pink-500/20 via-purple-500/20 to-blue-500/20 opacity-0 group-hover:opacity-100 transition-opacity duration-300 pointer-events-none"
-           style={{ padding: '1px' }}>
+      <div
+        className="absolute inset-0 rounded-xl bg-gradient-to-r from-pink-500/20 via-purple-500/20 to-blue-500/20 opacity-0 group-hover:opacity-100 transition-opacity duration-300 pointer-events-none"
+        style={{ padding: '1px' }}
+      >
         <div className="w-full h-full bg-white dark:bg-dark-800 rounded-xl" />
       </div>
     </div>

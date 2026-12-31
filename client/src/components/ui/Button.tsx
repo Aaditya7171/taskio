@@ -28,13 +28,13 @@ const Button: React.FC<ButtonProps> = ({
     secondary: 'bg-gradient-to-r from-gray-600 to-gray-700 hover:from-gray-700 hover:to-gray-800 text-white focus:ring-gray-500 shadow-lg hover:shadow-xl transform hover:-translate-y-0.5',
     outline: 'border-2 border-pink-500 text-pink-600 dark:text-pink-400 hover:bg-pink-500 hover:text-white focus:ring-pink-500 hover:shadow-lg hover:scale-105 transition-all duration-300',
     ghost: 'text-gray-600 dark:text-gray-300 hover:bg-gray-100/80 dark:hover:bg-dark-800/80 focus:ring-gray-500 hover:scale-105 backdrop-blur-sm',
-    danger: 'bg-gradient-to-r from-red-500 to-red-600 hover:from-red-600 hover:to-red-700 text-white focus:ring-red-500 shadow-lg hover:shadow-xl transform hover:-translate-y-0.5 hover:scale-105',
+    danger: 'bg-gradient-to-r from-red-500 to-red-600 hover:from-red-600 hover:to-red-700 text-white focus:ring-red-500 shadow-lg hover:shadow-xl transform hover:-translate-y-0.5 hover:scale-105'
   };
 
   const sizes = {
     sm: 'px-3 py-1.5 text-sm',
     md: 'px-4 py-2 text-base',
-    lg: 'px-6 py-3 text-lg',
+    lg: 'px-6 py-3 text-lg'
   };
 
   return (
@@ -48,12 +48,10 @@ const Button: React.FC<ButtonProps> = ({
       disabled={disabled || isLoading}
       {...props}
     >
-      {/* Shimmer effect */}
       {variant === 'primary' && (
         <div className="absolute inset-0 -top-1 -bottom-1 bg-gradient-to-r from-transparent via-white/20 to-transparent transform -skew-x-12 group-hover:animate-pulse opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
       )}
 
-      {/* Content */}
       <div className="relative z-10 flex items-center">
         {isLoading && (
           <svg
