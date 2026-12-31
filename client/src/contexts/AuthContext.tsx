@@ -70,7 +70,7 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
     };
 
     initAuth();
-  }, [authMethod]);
+  }, []);
 
   const loginWithJWT = async (email: string, password: string) => {
     try {
@@ -143,22 +143,26 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
   };
 
   const logout = async () => {
-    if (authMethod === 'jwt') {
+    try {
+      if (authMethod === 'google') {
+        await googleAuthService.signOut();
+      }
+    } catch (error) {
+      console.error('Google sign-out error:', error);
+    } finally {
       authCookies.clearAuthCookies();
       localStorage.removeItem('jwt-auth-token');
+      localStorage.removeItem('stack-auth-token');
+      setUser(null);
+      setAuthMethod(null);
     }
-
-    setUser(null);
-    setAuthMethod(null);
   };
 
   const updateUser = (userData: Partial<User>) => {
     if (user) {
       const updatedUser = { ...user, ...userData };
       setUser(updatedUser);
-      if (authMethod === 'jwt') {
-        localStorage.setItem('user', JSON.stringify(updatedUser));
-      }
+      authCookies.setUserData(updatedUser);
     }
   };
 

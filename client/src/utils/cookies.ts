@@ -2,7 +2,7 @@ import Cookies from 'js-cookie';
 
 const COOKIE_OPTIONS = {
   expires: 30,
-  secure: process.env.NODE_ENV === 'production',
+  secure: import.meta.env.PROD,
   sameSite: 'lax' as const,
   path: '/'
 };
@@ -69,12 +69,13 @@ export const cookieUtils = {
 };
 
 export const themeCookies = {
-  setTheme: (theme: 'light' | 'dark' | 'system') => {
+  setTheme: (theme: 'dark' | 'minimal') => {
     return cookieUtils.set(COOKIE_KEYS.THEME, theme);
   },
 
-  getTheme: (): 'light' | 'dark' | 'system' => {
-    return cookieUtils.get(COOKIE_KEYS.THEME, 'system') || 'system';
+  getTheme: (): 'dark' | 'minimal' | null => {
+    const value = cookieUtils.get<string>(COOKIE_KEYS.THEME);
+    return value === 'dark' || value === 'minimal' ? value : null;
   },
 
   removeTheme: () => {
@@ -86,8 +87,7 @@ export const authCookies = {
   setAuthToken: (token: string) => {
     return cookieUtils.set(COOKIE_KEYS.AUTH_TOKEN, token, {
       expires: 7,
-      httpOnly: false,
-      secure: process.env.NODE_ENV === 'production'
+      secure: import.meta.env.PROD
     });
   },
 

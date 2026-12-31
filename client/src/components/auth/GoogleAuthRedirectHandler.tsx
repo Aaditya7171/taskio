@@ -2,10 +2,12 @@ import React, { useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { googleAuthService } from '@/services/googleAuth';
 import { toast } from 'react-hot-toast';
+import { useAuth } from '@/contexts/AuthContext';
 import LoadingScreen from '@/components/ui/LoadingScreen';
 
 const GoogleAuthRedirectHandler: React.FC = () => {
   const navigate = useNavigate();
+  const { setGoogleUser } = useAuth();
 
   useEffect(() => {
     const handleRedirectResult = async () => {
@@ -13,6 +15,7 @@ const GoogleAuthRedirectHandler: React.FC = () => {
         const result = await googleAuthService.handleRedirectResult();
 
         if (result?.success && result?.user) {
+          setGoogleUser(result.user);
           toast.success(
             `Welcome to Taskio, ${result.user?.name || 'User'}!`,
             { duration: 4000 }
@@ -33,7 +36,7 @@ const GoogleAuthRedirectHandler: React.FC = () => {
     };
 
     handleRedirectResult();
-  }, [navigate]);
+  }, [navigate, setGoogleUser]);
 
   return (
     <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-purple-50 to-blue-50 dark:from-gray-900 dark:to-gray-800">
