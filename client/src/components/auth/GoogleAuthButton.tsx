@@ -30,60 +30,33 @@ const GoogleAuthButton: React.FC<GoogleAuthButtonProps> = ({
     setIsLoading(true);
 
     try {
-      console.log(`🔐 Starting Google ${mode}...`);
+      const result = await googleAuthService.signInWithPopup();
 
-      // Always try popup first, with automatic fallback to redirect
-      let result = await googleAuthService.signInWithPopup();
-
-      // If result is just success (redirect case), don't process further
       if (result?.success && !result?.user) {
-        console.log('🔄 Redirecting for Google authentication...');
-        return; // The redirect will handle the rest
+        return;
       }
 
       if (result?.success && result?.user) {
-        console.log('✅ Google authentication successful');
-
-        // Update AuthContext with Google user
         setGoogleUser(result.user);
 
         toast.success(
           mode === 'login'
             ? `Welcome back, ${result.user?.name || 'User'}!`
             : `Welcome to Taskio, ${result.user?.name || 'User'}!`,
-          {
-            duration: 3000,
-            icon: '🎉',
-          }
+          { duration: 3000 }
         );
 
-        // Call onSuccess callback
         onSuccess?.(result);
-
-        // Navigate to getting started page immediately
-        console.log('🔄 Navigating to getting started page...');
         navigate('/getting-started', { replace: true });
-
       } else {
-        console.error('❌ Google authentication failed:', result?.error);
-        
         const errorMessage = result?.error || `Google ${mode} failed`;
-        toast.error(errorMessage, {
-          duration: 5000,
-          icon: '❌',
-        });
-
+        toast.error(errorMessage, { duration: 5000 });
         onError?.(errorMessage);
       }
     } catch (error: any) {
-      console.error('❌ Google authentication error:', error);
-      
+      console.error('Google authentication error:', error);
       const errorMessage = error.message || `Google ${mode} failed`;
-      toast.error(errorMessage, {
-        duration: 5000,
-        icon: '❌',
-      });
-
+      toast.error(errorMessage, { duration: 5000 });
       onError?.(errorMessage);
     } finally {
       setIsLoading(false);

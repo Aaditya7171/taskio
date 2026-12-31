@@ -10,7 +10,7 @@ import {
   Menu,
   X,
   Zap,
-  Sparkles,
+  Sparkles
 } from 'lucide-react';
 import { cn } from '@/utils/cn';
 import { useTheme } from '@/contexts/ThemeContext';
@@ -21,7 +21,7 @@ const navigation = [
   { name: 'Tasks', href: '/tasks', icon: CheckSquare },
   { name: 'Habits', href: '/habits', icon: Target },
   { name: 'Analytics', href: '/analytics', icon: BarChart3 },
-  { name: 'Profile', href: '/profile', icon: User },
+  { name: 'Profile', href: '/profile', icon: User }
 ];
 
 const Sidebar: React.FC = () => {
@@ -31,7 +31,6 @@ const Sidebar: React.FC = () => {
 
   const sidebarContent = (
     <div className="flex flex-col h-full">
-      {/* Logo */}
       <div className="flex items-center px-6 py-4 border-b border-gray-200 dark:border-dark-700">
         <div className="flex items-center space-x-2">
           <div className="w-8 h-8 bg-gradient-to-br from-primary-500 to-secondary-500 rounded-lg flex items-center justify-center">
@@ -41,7 +40,6 @@ const Sidebar: React.FC = () => {
         </div>
       </div>
 
-      {/* Navigation */}
       <nav className="flex-1 px-4 py-6 space-y-2">
         {navigation.map((item) => {
           const isActive = location.pathname === item.href;
@@ -74,7 +72,6 @@ const Sidebar: React.FC = () => {
         })}
       </nav>
 
-      {/* Theme indicator */}
       <div className="px-6 py-4 border-t border-gray-200 dark:border-dark-700">
         <div className="flex items-center space-x-2 text-xs text-gray-500 dark:text-gray-400">
           <div className={cn(
@@ -89,7 +86,6 @@ const Sidebar: React.FC = () => {
 
   return (
     <>
-      {/* Mobile menu button */}
       <div className="lg:hidden fixed top-4 left-4 z-50">
         <button
           onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
@@ -103,18 +99,15 @@ const Sidebar: React.FC = () => {
         </button>
       </div>
 
-      {/* Desktop sidebar */}
       <div className="hidden lg:fixed lg:inset-y-0 lg:flex lg:w-64 lg:flex-col">
         <div className="flex flex-col flex-grow bg-white/10 dark:bg-dark-800/10 backdrop-blur-md border-r border-white/20 dark:border-dark-700/20">
           {sidebarContent}
         </div>
       </div>
 
-      {/* Mobile sidebar */}
       <AnimatePresence>
         {isMobileMenuOpen && (
           <>
-            {/* Backdrop */}
             <motion.div
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
@@ -123,7 +116,6 @@ const Sidebar: React.FC = () => {
               onClick={() => setIsMobileMenuOpen(false)}
             />
 
-            {/* Sidebar */}
             <motion.div
               initial={{ x: -280 }}
               animate={{ x: 0 }}

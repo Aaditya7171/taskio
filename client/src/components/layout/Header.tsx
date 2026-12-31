@@ -15,7 +15,6 @@ const Header: React.FC = () => {
   const handleSearch = (e: React.FormEvent) => {
     e.preventDefault();
     if (searchQuery.trim()) {
-      // Navigate to tasks page with search query
       navigate(`/tasks?search=${encodeURIComponent(searchQuery.trim())}`);
     }
   };
@@ -24,7 +23,6 @@ const Header: React.FC = () => {
     <header className="bg-white/10 dark:bg-dark-800/10 backdrop-blur-md border-b border-white/20 dark:border-dark-700/20">
       <div className="px-6 py-4">
         <div className="flex items-center justify-between">
-          {/* Search */}
           <div className="flex-1 max-w-md">
             <form onSubmit={handleSearch} className="relative">
               <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 w-4 h-4 text-gray-400" />
@@ -38,9 +36,7 @@ const Header: React.FC = () => {
             </form>
           </div>
 
-          {/* Right side */}
           <div className="flex items-center space-x-4">
-            {/* Theme toggle */}
             <Button
               variant="ghost"
               size="sm"
@@ -61,12 +57,11 @@ const Header: React.FC = () => {
               </motion.div>
             </Button>
 
-            {/* Profile Picture */}
             <Button
               variant="ghost"
               size="sm"
               className="p-1 bg-white/10 dark:bg-dark-700/10 backdrop-blur-sm border border-white/20 dark:border-dark-600/20 rounded-full hover:bg-white/20 dark:hover:bg-dark-600/20 transition-all duration-200"
-              onClick={() => window.location.href = '/profile'}
+              onClick={() => navigate('/profile')}
             >
               {user?.profile_picture_url ? (
                 <img
@@ -81,7 +76,6 @@ const Header: React.FC = () => {
               )}
             </Button>
 
-            {/* User menu */}
             <div className="flex items-center space-x-3">
               <div className="text-right">
                 <p className="text-sm font-medium text-gray-900 dark:text-gray-100">

@@ -15,10 +15,7 @@ const GoogleAuthRedirectHandler: React.FC = () => {
         if (result?.success && result?.user) {
           toast.success(
             `Welcome to Taskio, ${result.user?.name || 'User'}!`,
-            {
-              duration: 4000,
-              icon: '🎉'
-            }
+            { duration: 4000 }
           );
           navigate('/getting-started', { replace: true });
         } else if (result === null) {

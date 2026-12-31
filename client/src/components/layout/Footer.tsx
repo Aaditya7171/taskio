@@ -10,7 +10,6 @@ const Footer: React.FC = () => {
     <footer className="relative bg-white/5 dark:bg-black/20 backdrop-blur-sm border-t border-white/10 dark:border-gray-800/50 mt-auto">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
         <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
-          {/* Thank You Section */}
           <motion.div
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
@@ -24,12 +23,11 @@ const Footer: React.FC = () => {
               </h3>
             </div>
             <p className="text-gray-600 dark:text-gray-400 text-sm leading-relaxed">
-              Thank you for using Taskio! We're grateful for your trust in helping you stay organized and productive. 
+              Thank you for using Taskio! We're grateful for your trust in helping you stay organized and productive.
               Your journey to better productivity starts here.
             </p>
           </motion.div>
 
-          {/* Features Highlight */}
           <motion.div
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
@@ -43,15 +41,14 @@ const Footer: React.FC = () => {
               </h3>
             </div>
             <ul className="text-sm text-gray-600 dark:text-gray-400 space-y-2">
-              <li>✨ Beautiful Aurora Background</li>
-              <li>📋 Task & Habit Management</li>
-              <li>📊 Analytics & Insights</li>
-              <li>🎨 Dark/Light Theme</li>
-              <li>📱 Responsive Design</li>
+              <li>Beautiful Aurora Background</li>
+              <li>Task & Habit Management</li>
+              <li>Analytics & Insights</li>
+              <li>Dark/Minimal Theme</li>
+              <li>Responsive Design</li>
             </ul>
           </motion.div>
 
-          {/* Contact & Links */}
           <motion.div
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
@@ -69,22 +66,19 @@ const Footer: React.FC = () => {
                 <Mail className="w-5 h-5" />
               </a>
 
-              {/* Average Rating */}
               <div className="flex flex-col items-center space-y-1">
                 <p className="text-sm text-gray-600 dark:text-gray-400">User Rating</p>
                 <AverageRating showCount={true} size="sm" />
               </div>
             </div>
             <p className="text-xs text-gray-500 dark:text-gray-500">
-              Built with ❤️ for productivity
+              Built for productivity
             </p>
           </motion.div>
         </div>
 
-        {/* Divider */}
         <div className="border-t border-gray-200 dark:border-gray-700 mt-8 pt-8">
           <div className="flex flex-col md:flex-row justify-between items-center space-y-4 md:space-y-0">
-            {/* Logo & Brand */}
             <motion.div
               initial={{ opacity: 0, x: -20 }}
               animate={{ opacity: 1, x: 0 }}
@@ -99,7 +93,6 @@ const Footer: React.FC = () => {
               </span>
             </motion.div>
 
-            {/* Copyright */}
             <motion.div
               initial={{ opacity: 0, x: 20 }}
               animate={{ opacity: 1, x: 0 }}
@@ -116,7 +109,6 @@ const Footer: React.FC = () => {
           </div>
         </div>
 
-        {/* Decorative Elements */}
         <div className="absolute top-0 left-1/2 transform -translate-x-1/2 -translate-y-1/2">
           <div className="w-32 h-1 bg-gradient-to-r from-pink-500 via-purple-600 to-blue-500 rounded-full opacity-50"></div>
         </div>
