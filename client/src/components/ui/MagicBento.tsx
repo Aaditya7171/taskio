@@ -1,7 +1,7 @@
 import { useRef, useEffect, useCallback, useState } from "react";
 import { gsap } from "gsap";
 import { useNavigate } from 'react-router-dom';
-import { Paperclip, MessageSquare, ArrowRight } from 'lucide-react';
+import { Paperclip, MessageSquare, ArrowRight, CheckCircle, Clock, Flame, LucideIcon } from 'lucide-react';
 import "./MagicBento.css";
 
 // Card type definitions
@@ -14,7 +14,7 @@ interface BaseCard {
 
 interface StatCard extends BaseCard {
   type: "stat";
-  icon: string;
+  icon: LucideIcon;
   gradient: string;
   showViewMore?: boolean;
   viewMorePath?: string;
@@ -115,7 +115,7 @@ const createDashboardCards = (dashboardData: any, isDark: boolean): DashboardCar
         : "No completed tasks",
       label: "Completed Tasks",
       type: "stat",
-      icon: "✓",
+      icon: CheckCircle,
       gradient: "from-green-500 to-emerald-600",
       showViewMore: true,
       viewMorePath: "/tasks?status=done",
@@ -129,7 +129,7 @@ const createDashboardCards = (dashboardData: any, isDark: boolean): DashboardCar
         : "No pending tasks",
       label: "Pending Tasks",
       type: "stat",
-      icon: "⏳",
+      icon: Clock,
       gradient: "from-blue-500 to-cyan-600",
       showViewMore: true,
       viewMorePath: "/tasks?status=todo,in_progress",
@@ -141,7 +141,7 @@ const createDashboardCards = (dashboardData: any, isDark: boolean): DashboardCar
       description: "Days in a row",
       label: "Longest Streak",
       type: "stat",
-      icon: "🔥",
+      icon: Flame,
       gradient: "from-orange-500 to-red-600",
       showViewMore: true,
       viewMorePath: "/habits"
@@ -774,7 +774,7 @@ const MagicBento: React.FC<MagicBentoProps> = ({
                   {isStatCard(card) ? (
                     <>
                       <div className="flex items-center justify-between mb-2">
-                        <span className="text-2xl">{card.icon}</span>
+                        <card.icon className="w-6 h-6 text-gray-700 dark:text-gray-200" />
                         <h2 className={`magic-card__title text-3xl font-bold bg-gradient-to-r ${card.gradient} bg-clip-text text-transparent`}>
                           {card.title}
                         </h2>
@@ -1008,7 +1008,7 @@ const MagicBento: React.FC<MagicBentoProps> = ({
                 {isStatCard(card) ? (
                   <>
                     <div className="flex items-center justify-between mb-2">
-                      <span className="text-2xl">{card.icon}</span>
+                      <card.icon className="w-6 h-6 text-gray-700 dark:text-gray-200" />
                       <h2 className={`magic-card__title text-3xl font-bold bg-gradient-to-r ${card.gradient} bg-clip-text text-transparent`}>
                         {card.title}
                       </h2>

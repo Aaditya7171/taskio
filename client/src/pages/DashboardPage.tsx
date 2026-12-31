@@ -114,7 +114,7 @@ const DashboardPage: React.FC = () => {
         className="mb-6 sm:mb-8"
       >
         <h1 className="text-2xl sm:text-3xl font-bold text-gray-900 dark:text-gray-100 mb-2">
-          Welcome back, {user?.name}! 👋
+          Welcome back, {user?.name}!
         </h1>
         <p className="text-sm sm:text-base text-gray-600 dark:text-gray-400">
           Here's what's happening with your productivity today.
@@ -248,7 +248,7 @@ const DashboardPage: React.FC = () => {
                 ))
               ) : (
                 <p className="text-gray-500 dark:text-gray-400 text-center py-8">
-                  No upcoming tasks. Great job! 🎉
+                  No upcoming tasks. Great job!
                 </p>
               )}
             </div>

@@ -14,13 +14,9 @@ const CustomRobot: React.FC<CustomRobotProps> = ({
   size = 'lg'
 }) => {
   const mountRef = useRef<HTMLDivElement>(null);
-  const sceneRef = useRef<THREE.Scene>();
-  const rendererRef = useRef<THREE.WebGLRenderer>();
-  const robotRef = useRef<THREE.Group>();
   const headRef = useRef<THREE.Group>();
   const leftPupilRef = useRef<THREE.Mesh>();
   const rightPupilRef = useRef<THREE.Mesh>();
-  const bodyRef = useRef<THREE.Mesh>();
   const mouthRef = useRef<THREE.Mesh>();
   const animationIdRef = useRef<number>();
 
@@ -42,72 +38,53 @@ const CustomRobot: React.FC<CustomRobotProps> = ({
     xl: 'w-80 h-80'
   };
 
-  // Get user info for personalized messages
   const { user } = useAuth();
   const userName = user?.name?.split(' ')[0] || 'there';
 
-  // Cute personalized messages from Tasky
   const robotMessages = [
-    { text: `👋 Hey ${userName}, I'm Tasky!`, emoji: "👋", duration: 4000 },
-    { text: `✨ ${userName}, you're doing amazing!`, emoji: "✨", duration: 3500 },
-    { text: `🤗 Hi ${userName}! Ready to be productive?`, emoji: "🤗", duration: 3800 },
-    { text: `💖 ${userName}, I believe in you!`, emoji: "💖", duration: 3200 },
-    { text: `🌟 Hey ${userName}, let's make today great!`, emoji: "🌟", duration: 4000 },
-    { text: `🎯 ${userName}, focus on what matters!`, emoji: "🎯", duration: 3500 },
-    { text: `☀️ Good vibes, ${userName}!`, emoji: "☀️", duration: 3000 },
-    { text: `🚀 ${userName}, you're unstoppable!`, emoji: "🚀", duration: 3200 },
-    { text: `💪 Keep going, ${userName}!`, emoji: "💪", duration: 3000 },
-    { text: `🎉 Celebrate your wins, ${userName}!`, emoji: "🎉", duration: 3500 },
-    { text: `📝 Time to organize, ${userName}!`, emoji: "📝", duration: 3200 },
-    { text: `☕ Take a break, ${userName}!`, emoji: "☕", duration: 3000 },
-    { text: `🌈 Stay positive, ${userName}!`, emoji: "🌈", duration: 3200 },
-    { text: `⭐ You're a star, ${userName}!`, emoji: "⭐", duration: 3000 },
-    { text: `🤖 I'm here to help, ${userName}!`, emoji: "🤖", duration: 3500 }
+    { text: `Hey ${userName}, I'm Tasky!`, duration: 4000 },
+    { text: `${userName}, you're doing amazing!`, duration: 3500 },
+    { text: `Hi ${userName}! Ready to be productive?`, duration: 3800 },
+    { text: `${userName}, I believe in you!`, duration: 3200 },
+    { text: `Hey ${userName}, let's make today great!`, duration: 4000 },
+    { text: `${userName}, focus on what matters!`, duration: 3500 },
+    { text: `Good vibes, ${userName}!`, duration: 3000 },
+    { text: `${userName}, you're unstoppable!`, duration: 3200 },
+    { text: `Keep going, ${userName}!`, duration: 3000 },
+    { text: `Celebrate your wins, ${userName}!`, duration: 3500 },
+    { text: `Time to organize, ${userName}!`, duration: 3200 },
+    { text: `Take a break, ${userName}!`, duration: 3000 },
+    { text: `Stay positive, ${userName}!`, duration: 3200 },
+    { text: `You're a star, ${userName}!`, duration: 3000 },
+    { text: `I'm here to help, ${userName}!`, duration: 3500 }
   ];
 
-  // Cute theme-based color palette that adapts to light/dark mode
   const colors = {
-    // Head: Soft pastel colors that change with theme
-    headTop: isDark ? 0xFCE7F3 : 0xFDF2F8,    // Soft pink
-    headBottom: isDark ? 0xE0E7FF : 0xEDE9FE,  // Light lavender
-
-    // Body: Warm, friendly colors
-    bodyTop: isDark ? 0xDDD6FE : 0xF3E8FF,     // Light purple
-    bodyBottom: isDark ? 0xFECDD3 : 0xFCE7F3,  // Soft rose
-
-    // Lighting colors (theme-adaptive)
-    keyLight: isDark ? 0xF8BBD9 : 0xFCE7F3,    // Soft pink light
-    fillLight1: isDark ? 0xC7D2FE : 0xE0E7FF,  // Soft blue
-    fillLight2: isDark ? 0xFECDD3 : 0xFDF2F8,  // Rose light
-
-    // Eye elements (cute and expressive)
-    eyeSclera: 0xFFFFFF,                       // Pure white
-    pupil: isDark ? 0x1E293B : 0x0F172A,      // Dark but soft
-    eyeGlow: isDark ? 0xC084FC : 0x8B5CF6,    // Purple glow
-
-    // Mouth: Cute coral that adapts to theme
-    mouth: isDark ? 0xFF8FA3 : 0xF472B6,      // Coral pink
-
-    // Cheek blush for cuteness
-    blush: isDark ? 0xFDA4AF : 0xFB7185,      // Soft blush
-
-    // Environment (theme-adaptive)
+    headTop: isDark ? 0xFCE7F3 : 0xFDF2F8,
+    headBottom: isDark ? 0xE0E7FF : 0xEDE9FE,
+    bodyTop: isDark ? 0xDDD6FE : 0xF3E8FF,
+    bodyBottom: isDark ? 0xFECDD3 : 0xFCE7F3,
+    keyLight: isDark ? 0xF8BBD9 : 0xFCE7F3,
+    fillLight1: isDark ? 0xC7D2FE : 0xE0E7FF,
+    fillLight2: isDark ? 0xFECDD3 : 0xFDF2F8,
+    eyeSclera: 0xFFFFFF,
+    pupil: isDark ? 0x1E293B : 0x0F172A,
+    eyeGlow: isDark ? 0xC084FC : 0x8B5CF6,
+    mouth: isDark ? 0xFF8FA3 : 0xF472B6,
+    blush: isDark ? 0xFDA4AF : 0xFB7185,
     background: isDark ? 0x0F0F23 : 0xFFFBFF,
     floor: isDark ? 0x1E1B4B : 0xF8FAFC
   };
 
-  // Function to show random messages
   const showRandomMessage = () => {
     const randomMessage = robotMessages[Math.floor(Math.random() * robotMessages.length)];
     setDisplayMessage(randomMessage.text);
     currentMessage.current = randomMessage.text;
 
-    // Clear previous timeout
     if (messageTimeout.current) {
       clearTimeout(messageTimeout.current);
     }
 
-    // Hide message after duration
     messageTimeout.current = setTimeout(() => {
       setDisplayMessage('');
       currentMessage.current = '';
@@ -119,10 +96,8 @@ const CustomRobot: React.FC<CustomRobotProps> = ({
   useEffect(() => {
     if (!mountRef.current) return;
 
-    // Scene setup with pastel backdrop
     const scene = new THREE.Scene();
     scene.background = new THREE.Color(colors.background);
-    sceneRef.current = scene;
 
     // Camera setup
     const camera = new THREE.PerspectiveCamera(
@@ -146,7 +121,6 @@ const CustomRobot: React.FC<CustomRobotProps> = ({
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
     renderer.toneMappingExposure = 1.2;
     mountRef.current.appendChild(renderer.domElement);
-    rendererRef.current = renderer;
 
     // Add gradient floor
     const floorGeometry = new THREE.PlaneGeometry(20, 20);
@@ -197,9 +171,7 @@ const CustomRobot: React.FC<CustomRobotProps> = ({
     rimLight.position.set(0, 0, -10);
     scene.add(rimLight);
 
-    // Create robot group
     const robot = new THREE.Group();
-    robotRef.current = robot;
     scene.add(robot);
 
     // Create head group for pivoting
@@ -220,14 +192,6 @@ const CustomRobot: React.FC<CustomRobotProps> = ({
       metalness: 0.1
     });
 
-    // Pupil material
-    const pupilMaterial = new THREE.MeshStandardMaterial({
-      color: colors.pupil,
-      roughness: 0.1,
-      metalness: 0.0
-    });
-
-    // Mouth material
     const mouthMaterial = new THREE.MeshStandardMaterial({
       color: colors.mouth,
       emissive: colors.mouth,
@@ -242,7 +206,6 @@ const CustomRobot: React.FC<CustomRobotProps> = ({
     body.position.y = -0.5;
     body.castShadow = true;
     body.receiveShadow = true;
-    bodyRef.current = body;
     robot.add(body);
 
     // Robot Head - Top sphere

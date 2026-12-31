@@ -54,11 +54,11 @@ const GettingStartedPage: React.FC = () => {
 
   // Motivational quotes
   const quotes = [
-    "Every small step forward is progress worth celebrating! 🌟",
-    "Your future self will thank you for the habits you build today! 💪",
-    "Progress, not perfection, is the key to lasting change! ✨",
-    "One task at a time, one day at a time - you've got this! 🚀",
-    "Building better habits is building a better you! 🌱"
+    'Every small step forward is progress worth celebrating!',
+    'Your future self will thank you for the habits you build today!',
+    'Progress, not perfection, is the key to lasting change!',
+    "One task at a time, one day at a time - you've got this!",
+    'Building better habits is building a better you!'
   ];
 
   // Cycle through quotes
@@ -525,7 +525,7 @@ const GettingStartedPage: React.FC = () => {
                   animate={{ opacity: 1, scale: 1 }}
                   transition={{ delay: 1.3, duration: 0.6 }}
                 >
-                  Let's build something beautiful together! ✨
+                  Let's build something beautiful together!
                 </motion.p>
               </motion.div>
 
@@ -577,7 +577,7 @@ const GettingStartedPage: React.FC = () => {
                   animate={{ opacity: [0.7, 1, 0.7] }}
                   transition={{ duration: 2, repeat: Infinity }}
                 >
-                  🌟 Ready to transform your productivity journey?
+                  Ready to transform your productivity journey?
                 </motion.p>
                 <p className="text-base text-gray-600 dark:text-gray-400">
                   Start with one small task, build one meaningful habit, and watch yourself grow into the person you've always wanted to become.

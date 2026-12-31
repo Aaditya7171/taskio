@@ -691,9 +691,12 @@ const ProfilePage: React.FC = () => {
                             }
                           </p>
                           {!emailStatus.email_verified && (
-                            <p className="text-sm text-amber-600 dark:text-amber-400 mt-1">
-                              ⚠️ Email verification required to enable 2FA
-                            </p>
+                            <div className="flex items-center space-x-2 mt-1">
+                              <AlertTriangle className="w-4 h-4 text-amber-500" />
+                              <p className="text-sm text-amber-600 dark:text-amber-400">
+                                Email verification required to enable 2FA
+                              </p>
+                            </div>
                           )}
                         </div>
                         <Button
