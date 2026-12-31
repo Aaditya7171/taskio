@@ -7,9 +7,7 @@ export const useHabits = () => {
   return useQuery(
     ['habits'],
     () => habitsApi.getHabits().then(res => res.data.data),
-    {
-      staleTime: 5 * 60 * 1000, // 5 minutes
-    }
+    { staleTime: 5 * 60 * 1000 }
   );
 };
 
@@ -17,9 +15,7 @@ export const useHabit = (id: string) => {
   return useQuery(
     ['habit', id],
     () => habitsApi.getHabit(id).then(res => res.data.data),
-    {
-      enabled: !!id,
-    }
+    { enabled: !!id }
   );
 };
 
@@ -35,7 +31,7 @@ export const useCreateHabit = () => {
       },
       onError: (error: any) => {
         toast.error(error.response?.data?.error || 'Failed to create habit');
-      },
+      }
     }
   );
 };
@@ -44,7 +40,7 @@ export const useUpdateHabit = () => {
   const queryClient = useQueryClient();
 
   return useMutation(
-    ({ id, data }: { id: string; data: Partial<Habit> }) => 
+    ({ id, data }: { id: string; data: Partial<Habit> }) =>
       habitsApi.updateHabit(id, data),
     {
       onSuccess: (response, { id }) => {
@@ -54,7 +50,7 @@ export const useUpdateHabit = () => {
       },
       onError: (error: any) => {
         toast.error(error.response?.data?.error || 'Failed to update habit');
-      },
+      }
     }
   );
 };
@@ -71,7 +67,7 @@ export const useDeleteHabit = () => {
       },
       onError: (error: any) => {
         toast.error(error.response?.data?.error || 'Failed to delete habit');
-      },
+      }
     }
   );
 };
@@ -88,7 +84,7 @@ export const useCompleteHabit = () => {
       },
       onError: (error: any) => {
         toast.error(error.response?.data?.error || 'Failed to complete habit');
-      },
+      }
     }
   );
 };

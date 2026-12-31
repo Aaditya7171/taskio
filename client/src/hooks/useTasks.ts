@@ -7,9 +7,7 @@ export const useTasks = (filters?: TaskFilters) => {
   return useQuery(
     ['tasks', filters],
     () => tasksApi.getTasks(filters).then(res => res.data.data),
-    {
-      staleTime: 5 * 60 * 1000, // 5 minutes
-    }
+    { staleTime: 5 * 60 * 1000 }
   );
 };
 
@@ -17,9 +15,7 @@ export const useTask = (id: string) => {
   return useQuery(
     ['task', id],
     () => tasksApi.getTask(id).then(res => res.data.data),
-    {
-      enabled: !!id,
-    }
+    { enabled: !!id }
   );
 };
 
@@ -35,7 +31,7 @@ export const useCreateTask = () => {
       },
       onError: (error: any) => {
         toast.error(error.response?.data?.error || 'Failed to create task');
-      },
+      }
     }
   );
 };
@@ -44,7 +40,7 @@ export const useUpdateTask = () => {
   const queryClient = useQueryClient();
 
   return useMutation(
-    ({ id, data }: { id: string; data: Partial<Task> }) => 
+    ({ id, data }: { id: string; data: Partial<Task> }) =>
       tasksApi.updateTask(id, data),
     {
       onSuccess: (response, { id }) => {
@@ -54,7 +50,7 @@ export const useUpdateTask = () => {
       },
       onError: (error: any) => {
         toast.error(error.response?.data?.error || 'Failed to update task');
-      },
+      }
     }
   );
 };
@@ -71,7 +67,7 @@ export const useDeleteTask = () => {
       },
       onError: (error: any) => {
         toast.error(error.response?.data?.error || 'Failed to delete task');
-      },
+      }
     }
   );
 };

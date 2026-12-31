@@ -25,7 +25,6 @@ export const RatingProvider: React.FC<RatingProviderProps> = ({ children }) => {
   const [averageRating, setAverageRating] = useState<number>(0);
   const [totalRatings, setTotalRatings] = useState<number>(0);
 
-  // Fetch rating stats from backend
   const fetchRatingStats = async () => {
     try {
       const response = await api.get('/ratings/stats');
@@ -38,7 +37,6 @@ export const RatingProvider: React.FC<RatingProviderProps> = ({ children }) => {
     }
   };
 
-  // Load rating stats on mount
   useEffect(() => {
     fetchRatingStats();
   }, []);
@@ -52,7 +50,6 @@ export const RatingProvider: React.FC<RatingProviderProps> = ({ children }) => {
     try {
       const response = await api.post('/ratings', { rating });
       if (response.data.success) {
-        // Update local state with new stats
         setAverageRating(response.data.data.averageRating);
         setTotalRatings(response.data.data.totalRatings);
       }
