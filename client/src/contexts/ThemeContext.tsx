@@ -18,9 +18,11 @@ interface ThemeProviderProps {
 
 export const ThemeProvider: React.FC<ThemeProviderProps> = ({ children }) => {
   const [theme, setTheme] = useState<Theme>(() => {
-    const cookieTheme = themeCookies.getTheme() as Theme;
-    const savedTheme = localStorage.getItem('taskio-theme') as Theme;
-    return cookieTheme || savedTheme || 'dark';
+    const cookieTheme = themeCookies.getTheme();
+    const savedTheme = localStorage.getItem('taskio-theme');
+    if (cookieTheme) return cookieTheme;
+    if (savedTheme === 'dark' || savedTheme === 'minimal') return savedTheme;
+    return 'dark';
   });
 
   useEffect(() => {
@@ -33,7 +35,7 @@ export const ThemeProvider: React.FC<ThemeProviderProps> = ({ children }) => {
       root.classList.add('minimal');
     }
 
-    themeCookies.setTheme(theme as 'dark' | 'light' | 'system');
+    themeCookies.setTheme(theme);
     localStorage.setItem('taskio-theme', theme);
   }, [theme]);
 

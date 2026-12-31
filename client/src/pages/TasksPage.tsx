@@ -23,8 +23,12 @@ const TasksPage: React.FC = () => {
 
   useEffect(() => {
     const urlSearch = searchParams.get('search');
+    const urlStatus = searchParams.get('status');
     if (urlSearch) {
       setSearchQuery(urlSearch);
+    }
+    if (urlStatus === 'todo' || urlStatus === 'in_progress' || urlStatus === 'done') {
+      setFilters(prev => ({ ...prev, status: urlStatus }));
     }
   }, [searchParams]);
 

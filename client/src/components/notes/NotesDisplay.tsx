@@ -8,11 +8,12 @@ interface NotesDisplayProps {
 
 const NotesDisplay: React.FC<NotesDisplayProps> = ({ content, className = '' }) => {
   const linkifyText = (text: string) => {
-    const urlRegex = /(https?:\/\/[^\s]+|www\.[^\s]+|[^\s]+\.[a-z]{2,}(?:\/[^\s]*)?)/gi;
-    const parts = text.split(urlRegex);
+    const urlSplitRegex = /(https?:\/\/[^\s]+|www\.[^\s]+|[^\s]+\.[a-z]{2,}(?:\/[^\s]*)?)/gi;
+    const urlTestRegex = /^(https?:\/\/[^\s]+|www\.[^\s]+|[^\s]+\.[a-z]{2,}(?:\/[^\s]*)?)$/i;
+    const parts = text.split(urlSplitRegex);
 
     return parts.map((part, index) => {
-      if (urlRegex.test(part)) {
+      if (urlTestRegex.test(part)) {
         const href =
           !part.startsWith('http://') && !part.startsWith('https://')
             ? `https://${part}`

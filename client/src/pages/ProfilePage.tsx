@@ -121,11 +121,12 @@ const ProfilePage: React.FC = () => {
   const handleDeleteAccount = async () => {
     if (window.confirm('Are you sure you want to delete your account? This action cannot be undone.')) {
       try {
-        // Here you would call your API to delete the account
-        console.log('Account deletion requested');
+        await userApi.deleteProfile();
+        toast.success('Account deleted successfully');
         await logout();
-      } catch (error) {
+      } catch (error: any) {
         console.error('Account deletion error:', error);
+        toast.error(error.response?.data?.error || 'Failed to delete account');
       }
     }
   };
