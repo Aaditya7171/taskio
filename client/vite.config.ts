@@ -1,27 +1,26 @@
-import { defineConfig } from 'vite'
-import react from '@vitejs/plugin-react'
-import path from 'path'
+import { defineConfig } from 'vite';
+import react from '@vitejs/plugin-react';
+import path from 'path';
 
-// https://vitejs.dev/config/
 export default defineConfig({
   plugins: [react()],
   resolve: {
     alias: {
-      '@': path.resolve(__dirname, './src'),
-    },
+      '@': path.resolve(__dirname, './src')
+    }
   },
   server: {
     port: 5173,
     proxy: {
       '/api': {
         target: 'http://localhost:5000',
-        changeOrigin: true,
+        changeOrigin: true
       },
       '/uploads': {
         target: 'http://localhost:5000',
-        changeOrigin: true,
-      },
-    },
+        changeOrigin: true
+      }
+    }
   },
   build: {
     outDir: 'dist',
@@ -33,19 +32,18 @@ export default defineConfig({
           vendor: ['react', 'react-dom'],
           router: ['react-router-dom'],
           ui: ['lucide-react', 'framer-motion'],
-          three: ['three', 'ogl'],
-          firebase: ['firebase/app', 'firebase/auth'],
-        },
-      },
+          three: ['three'],
+          firebase: ['firebase/app', 'firebase/auth']
+        }
+      }
     },
     chunkSizeWarningLimit: 1000,
-    assetsInclude: ['**/*.ico'],
+    assetsInclude: ['**/*.ico']
   },
   define: {
-    global: 'globalThis',
-    'process.env': {},
+    global: 'globalThis'
   },
   optimizeDeps: {
-    include: ['@stackframe/stack', 'firebase/app', 'firebase/auth'],
-  },
-})
+    include: ['firebase/app', 'firebase/auth']
+  }
+});
