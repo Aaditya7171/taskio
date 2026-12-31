@@ -44,9 +44,7 @@ const TaskCard: React.FC<TaskCardProps> = ({ task, onEdit, isDragging = false })
   const isTaskOverdue = task.due_date && isOverdue(task.due_date) && task.status !== 'done';
 
   const handleCardDoubleClick = (e: React.MouseEvent) => {
-    // Prevent edit during drag operations
     if (isDragging) return;
-
     e.preventDefault();
     e.stopPropagation();
     onEdit();
@@ -62,6 +60,7 @@ const TaskCard: React.FC<TaskCardProps> = ({ task, onEdit, isDragging = false })
       transition={{ duration: 0.2 }}
     >
       <Card
+        onDoubleClick={handleCardDoubleClick}
         className={`p-3 md:p-4 cursor-pointer transition-all duration-300 ease-out group select-none transform-gpu ${
           isDragging
             ? 'shadow-2xl bg-white dark:bg-dark-700 ring-2 ring-primary-400 dark:ring-primary-600 ring-opacity-60 backdrop-blur-sm'
@@ -71,12 +70,9 @@ const TaskCard: React.FC<TaskCardProps> = ({ task, onEdit, isDragging = false })
             ? 'border-red-200 dark:border-red-800 bg-red-50 dark:bg-red-900/10'
             : 'hover:bg-gray-50/50 dark:hover:bg-gray-800/30'
         }`}
-
       >
-        {/* Header */}
         <div className="flex items-start justify-between mb-2 md:mb-3">
           <div className="flex items-start space-x-1.5 md:space-x-2 flex-1">
-            {/* Drag handle */}
             <div className="flex-shrink-0 mt-0.5 md:mt-1">
               <Tooltip content="Drag to move between columns" position="left">
                 <div className="drag-handle p-0.5 md:p-1 rounded hover:bg-gray-200 dark:hover:bg-gray-700">
@@ -101,16 +97,12 @@ const TaskCard: React.FC<TaskCardProps> = ({ task, onEdit, isDragging = false })
             variant="ghost"
             size="sm"
             className="p-1 opacity-0 group-hover:opacity-100 transition-all duration-200 flex-shrink-0 hover:scale-110"
-            onClick={(e) => {
-              e.stopPropagation();
-              // Handle more options
-            }}
+            onClick={(e) => e.stopPropagation()}
           >
             <MoreHorizontal className="w-3 h-3 md:w-4 md:h-4" />
           </Button>
         </div>
 
-        {/* Priority and Status */}
         <div className="flex items-center space-x-1.5 md:space-x-2 mb-2 md:mb-3">
           <Badge variant={getPriorityColor(task.priority)} size="sm" className="text-xs px-1.5 py-0.5">
             {task.priority}
@@ -120,7 +112,6 @@ const TaskCard: React.FC<TaskCardProps> = ({ task, onEdit, isDragging = false })
           </Badge>
         </div>
 
-        {/* Due Date */}
         {task.due_date && (
           <div className={`flex items-center text-xs md:text-sm mb-2 md:mb-3 ${
             isTaskOverdue
@@ -136,10 +127,8 @@ const TaskCard: React.FC<TaskCardProps> = ({ task, onEdit, isDragging = false })
           </div>
         )}
 
-        {/* Attachments and Notes Indicators */}
         <div className="flex items-center justify-between">
           <div className="flex items-center space-x-2 md:space-x-3 text-xs md:text-sm">
-            {/* Attachment Indicator */}
             {(task.attachment_count && task.attachment_count > 0) && (
               <div className="flex items-center text-blue-600 dark:text-blue-400 bg-blue-50 dark:bg-blue-900/20 px-1.5 md:px-2 py-0.5 md:py-1 rounded-full transition-all duration-200 hover:scale-105">
                 <Paperclip className="w-3 h-3 mr-0.5 md:mr-1" />
@@ -147,7 +136,6 @@ const TaskCard: React.FC<TaskCardProps> = ({ task, onEdit, isDragging = false })
               </div>
             )}
 
-            {/* Notes Indicator */}
             {task.has_notes && (
               <div className="flex items-center text-green-600 dark:text-green-400 bg-green-50 dark:bg-green-900/20 px-2 py-1 rounded-full">
                 <MessageSquare className="w-3 h-3 mr-1" />
@@ -156,20 +144,18 @@ const TaskCard: React.FC<TaskCardProps> = ({ task, onEdit, isDragging = false })
             )}
           </div>
 
-          {/* Time indicator */}
           <div className="flex items-center text-xs text-gray-400 dark:text-gray-500">
             <Clock className="w-3 h-3 mr-1" />
             {new Date(task.created_at).toLocaleDateString()}
           </div>
         </div>
 
-        {/* Progress indicator for in-progress tasks */}
         {task.status === 'in_progress' && (
           <div className="mt-3">
             <div className="w-full bg-gray-200 dark:bg-dark-600 rounded-full h-1">
               <div
                 className="bg-primary-600 h-1 rounded-full transition-all duration-300"
-                style={{ width: '60%' }} // This could be dynamic based on subtasks
+                style={{ width: '60%' }}
               />
             </div>
           </div>

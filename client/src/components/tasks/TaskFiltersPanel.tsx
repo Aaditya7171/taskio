@@ -12,12 +12,12 @@ interface TaskFiltersPanelProps {
 
 const TaskFiltersPanel: React.FC<TaskFiltersPanelProps> = ({
   filters,
-  onFiltersChange,
+  onFiltersChange
 }) => {
   const handleFilterChange = (key: keyof TaskFilters, value: any) => {
     onFiltersChange({
       ...filters,
-      [key]: value,
+      [key]: value
     });
   };
 
@@ -25,10 +25,6 @@ const TaskFiltersPanel: React.FC<TaskFiltersPanelProps> = ({
     const newFilters = { ...filters };
     delete newFilters[key];
     onFiltersChange(newFilters);
-  };
-
-  const clearAllFilters = () => {
-    onFiltersChange({});
   };
 
   const activeFiltersCount = Object.keys(filters).length;
@@ -43,7 +39,7 @@ const TaskFiltersPanel: React.FC<TaskFiltersPanelProps> = ({
           <Button
             variant="ghost"
             size="sm"
-            onClick={clearAllFilters}
+            onClick={() => onFiltersChange({})}
           >
             Clear All
           </Button>
@@ -51,7 +47,6 @@ const TaskFiltersPanel: React.FC<TaskFiltersPanelProps> = ({
       </div>
 
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
-        {/* Status Filter */}
         <div>
           <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
             Status
@@ -87,7 +82,6 @@ const TaskFiltersPanel: React.FC<TaskFiltersPanelProps> = ({
           </div>
         </div>
 
-        {/* Priority Filter */}
         <div>
           <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
             Priority
@@ -123,7 +117,6 @@ const TaskFiltersPanel: React.FC<TaskFiltersPanelProps> = ({
           </div>
         </div>
 
-        {/* Due Date Filter */}
         <div>
           <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
             Due Date From
@@ -149,7 +142,6 @@ const TaskFiltersPanel: React.FC<TaskFiltersPanelProps> = ({
         </div>
       </div>
 
-      {/* Active Filters */}
       {activeFiltersCount > 0 && (
         <div className="mt-4 pt-4 border-t border-gray-200 dark:border-dark-700">
           <p className="text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
