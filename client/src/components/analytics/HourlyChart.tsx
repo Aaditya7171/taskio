@@ -45,12 +45,11 @@ const HourlyChart: React.FC<HourlyChartProps> = ({ data }) => {
     );
   }
 
-  // Fill in missing hours with 0 values and sort by hour
   const completeData = Array.from({ length: 24 }, (_, hour) => {
     const existingData = data.find(d => d.hour === hour);
     return {
       hour,
-      completed_tasks: existingData?.completed_tasks || 0,
+      completed_tasks: existingData?.completed_tasks || 0
     };
   });
 
@@ -58,24 +57,24 @@ const HourlyChart: React.FC<HourlyChartProps> = ({ data }) => {
     <div className="h-64">
       <ResponsiveContainer width="100%" height="100%">
         <BarChart data={completeData} margin={{ top: 5, right: 30, left: 20, bottom: 5 }}>
-          <CartesianGrid 
-            strokeDasharray="3 3" 
-            stroke={theme === 'dark' ? '#374151' : '#e5e7eb'} 
+          <CartesianGrid
+            strokeDasharray="3 3"
+            stroke={theme === 'dark' ? '#374151' : '#e5e7eb'}
           />
-          <XAxis 
-            dataKey="hour" 
+          <XAxis
+            dataKey="hour"
             tickFormatter={formatHour}
             stroke={theme === 'dark' ? '#9ca3af' : '#6b7280'}
             fontSize={10}
             interval="preserveStartEnd"
           />
-          <YAxis 
+          <YAxis
             stroke={theme === 'dark' ? '#9ca3af' : '#6b7280'}
             fontSize={12}
           />
           <Tooltip content={<CustomTooltip />} />
-          <Bar 
-            dataKey="completed_tasks" 
+          <Bar
+            dataKey="completed_tasks"
             fill="#3b82f6"
             radius={[2, 2, 0, 0]}
           />

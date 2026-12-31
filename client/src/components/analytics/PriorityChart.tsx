@@ -19,52 +19,40 @@ const PriorityChart: React.FC<PriorityChartProps> = ({ data }) => {
   const COLORS = {
     high: '#ef4444',
     medium: '#f59e0b',
-    low: '#10b981',
+    low: '#10b981'
   };
 
-  const formatData = (data: PriorityData[]) => {
-    // If no data, create default structure to show empty state
-    if (!data || data.length === 0) {
-      return [
-        { name: 'High', value: 0, completed: 0, rate: 0, color: COLORS.high },
-        { name: 'Medium', value: 0, completed: 0, rate: 0, color: COLORS.medium },
-        { name: 'Low', value: 0, completed: 0, rate: 0, color: COLORS.low },
-      ];
-    }
-
-    // Ensure all priority levels are represented
+  const formatData = (items: PriorityData[]) => {
     const priorities = ['high', 'medium', 'low'];
-    const result = priorities.map(priority => {
-      const item = data.find(d => d.priority === priority);
+    return priorities.map(priority => {
+      const item = items.find(d => d.priority === priority);
       return {
         name: priority.charAt(0).toUpperCase() + priority.slice(1),
         value: item?.total_tasks || 0,
         completed: item?.completed_tasks || 0,
         rate: item?.completion_rate || 0,
-        color: COLORS[priority as keyof typeof COLORS],
+        color: COLORS[priority as keyof typeof COLORS]
       };
     });
-
-    return result;
   };
 
   const CustomTooltip = ({ active, payload }: any) => {
     if (active && payload && payload.length) {
-      const data = payload[0].payload;
+      const entry = payload[0].payload;
       return (
         <div className="bg-white dark:bg-dark-800 p-3 rounded-lg shadow-lg border border-gray-200 dark:border-dark-700">
           <p className="text-sm font-medium text-gray-900 dark:text-gray-100 mb-2">
-            {data.name} Priority
+            {entry.name} Priority
           </p>
           <div className="space-y-1">
             <p className="text-sm text-gray-600 dark:text-gray-400">
-              Total Tasks: {data.value}
+              Total Tasks: {entry.value}
             </p>
             <p className="text-sm text-green-600">
-              Completed: {data.completed}
+              Completed: {entry.completed}
             </p>
             <p className="text-sm text-blue-600">
-              Success Rate: {data.rate}%
+              Success Rate: {entry.rate}%
             </p>
           </div>
         </div>
@@ -74,8 +62,8 @@ const PriorityChart: React.FC<PriorityChartProps> = ({ data }) => {
   };
 
   const CustomLabel = ({ cx, cy, midAngle, innerRadius, outerRadius, percent }: any) => {
-    if (percent < 0.05) return null; // Don't show labels for very small slices
-    
+    if (percent < 0.05) return null;
+
     const RADIAN = Math.PI / 180;
     const radius = innerRadius + (outerRadius - innerRadius) * 0.5;
     const x = cx + radius * Math.cos(-midAngle * RADIAN);

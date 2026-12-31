@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { MessageSquare, Sparkles } from 'lucide-react';
 import { useTheme } from '@/contexts/ThemeContext';
@@ -13,33 +13,11 @@ const FeedbackButton: React.FC = () => {
   const { theme } = useTheme();
   const isDark = theme === 'dark';
 
-  // Initialize EmailJS
-  useEffect(() => {
-    // This is now handled in the FeedbackModal component
-  }, []);
-
-  const handleOpenModal = () => {
-    setIsModalOpen(true);
-  };
-
-  const handleCloseModal = () => {
-    setIsModalOpen(false);
-  };
-
-  const handleFeedbackSuccess = () => {
-    setIsThankYouOpen(true);
-  };
-
-  const handleCloseThankYou = () => {
-    setIsThankYouOpen(false);
-  };
-
   return (
     <>
-      {/* Floating Button */}
       <div className="fixed bottom-8 right-8 z-40">
         <motion.button
-          onClick={handleOpenModal}
+          onClick={() => setIsModalOpen(true)}
           onMouseEnter={() => setIsHovered(true)}
           onMouseLeave={() => setIsHovered(false)}
           className={cn(
@@ -54,7 +32,6 @@ const FeedbackButton: React.FC = () => {
           whileHover={{ scale: 1.05 }}
           whileTap={{ scale: 0.95 }}
         >
-          {/* Spotlight Effect */}
           <AnimatePresence>
             {isHovered && (
               <motion.div
@@ -68,13 +45,10 @@ const FeedbackButton: React.FC = () => {
             )}
           </AnimatePresence>
 
-          {/* Glow Effect */}
           <div className="absolute inset-0 rounded-full bg-gradient-to-r from-pink-500 via-purple-600 to-blue-500 opacity-70 blur-md" />
 
-          {/* Icon */}
           <MessageSquare className="w-6 h-6 text-white relative z-10" />
 
-          {/* Sparkles */}
           <AnimatePresence>
             {isHovered && (
               <>
@@ -101,7 +75,6 @@ const FeedbackButton: React.FC = () => {
           </AnimatePresence>
         </motion.button>
 
-        {/* Label that appears on hover */}
         <AnimatePresence>
           {isHovered && (
             <motion.div
@@ -124,17 +97,15 @@ const FeedbackButton: React.FC = () => {
         </AnimatePresence>
       </div>
 
-      {/* Feedback Modal */}
       <FeedbackModal
         isOpen={isModalOpen}
-        onClose={handleCloseModal}
-        onSuccess={handleFeedbackSuccess}
+        onClose={() => setIsModalOpen(false)}
+        onSuccess={() => setIsThankYouOpen(true)}
       />
 
-      {/* Thank You Modal */}
       <ThankYouModal
         isOpen={isThankYouOpen}
-        onClose={handleCloseThankYou}
+        onClose={() => setIsThankYouOpen(false)}
       />
     </>
   );
