@@ -20,7 +20,7 @@ const Modal: React.FC<ModalProps> = ({
   title,
   children,
   size = 'md',
-  className,
+  className
 }) => {
   useEffect(() => {
     const handleEscape = (e: KeyboardEvent) => {
@@ -44,7 +44,7 @@ const Modal: React.FC<ModalProps> = ({
     sm: 'max-w-md',
     md: 'max-w-lg',
     lg: 'max-w-2xl',
-    xl: 'max-w-4xl',
+    xl: 'max-w-4xl'
   };
 
   if (!isOpen) return null;
@@ -57,7 +57,6 @@ const Modal: React.FC<ModalProps> = ({
         exit={{ opacity: 0 }}
         className="fixed inset-0 z-50 flex items-center justify-center p-4"
       >
-        {/* Backdrop */}
         <motion.div
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
@@ -66,7 +65,6 @@ const Modal: React.FC<ModalProps> = ({
           onClick={onClose}
         />
 
-        {/* Modal */}
         <motion.div
           initial={{ opacity: 0, scale: 0.95, y: 20 }}
           animate={{ opacity: 1, scale: 1, y: 0 }}
@@ -78,7 +76,6 @@ const Modal: React.FC<ModalProps> = ({
             className
           )}
         >
-          {/* Header */}
           {title && (
             <div className="flex items-center justify-between p-6 border-b border-gray-200 dark:border-dark-700">
               <h2 className="text-xl font-semibold text-gray-900 dark:text-gray-100">
@@ -95,7 +92,6 @@ const Modal: React.FC<ModalProps> = ({
             </div>
           )}
 
-          {/* Content */}
           <div className={cn('p-6', title && 'pt-0')}>
             {children}
           </div>
