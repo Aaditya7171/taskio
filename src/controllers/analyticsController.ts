@@ -8,6 +8,9 @@ export const getProductivityInsights = async (req: AuthRequest, res: Response): 
     const userId = req.user!.id;
     const { days = 30 } = req.query;
 
+    const parsedDays = parseInt(String(days), 10);
+    const safeDays = Number.isNaN(parsedDays) ? 30 : Math.max(1, Math.min(365, parsedDays));
+
     const dailyStats = await query(
       `SELECT
         DATE(created_at AT TIME ZONE 'UTC') as date,
@@ -19,10 +22,10 @@ export const getProductivityInsights = async (req: AuthRequest, res: Response): 
         ) as completion_rate
        FROM tasks
        WHERE user_id = $1
-         AND created_at >= NOW() - INTERVAL '${days} days'
+         AND created_at >= NOW() - ($2 * INTERVAL '1 day')
        GROUP BY DATE(created_at AT TIME ZONE 'UTC')
        ORDER BY date DESC`,
-      [userId]
+      [userId, safeDays]
     );
 
     const priorityStats = await query(
@@ -31,12 +34,12 @@ export const getProductivityInsights = async (req: AuthRequest, res: Response): 
         COUNT(*) as total_tasks,
         COUNT(CASE WHEN status = 'done' THEN 1 END) as completed_tasks,
         ROUND(
-          COUNT(CASE WHEN status = 'done' THEN 1 END) * 100.0 / COUNT(*),
+          COUNT(CASE WHEN status = 'done' THEN 1 END) * 100.0 / NULLIF(COUNT(*), 0),
           2
         ) as completion_rate
        FROM tasks
        WHERE user_id = $1
-         AND created_at >= CURRENT_DATE - INTERVAL '${days} days'
+         AND created_at >= CURRENT_DATE - ($2 * INTERVAL '1 day')
        GROUP BY priority
        ORDER BY
          CASE priority
@@ -44,7 +47,7 @@ export const getProductivityInsights = async (req: AuthRequest, res: Response): 
            WHEN 'medium' THEN 2
            WHEN 'low' THEN 3
          END`,
-      [userId]
+      [userId, safeDays]
     );
 
     const hourlyStats = await query(
@@ -54,10 +57,10 @@ export const getProductivityInsights = async (req: AuthRequest, res: Response): 
        FROM tasks
        WHERE user_id = $1
          AND status = 'done'
-         AND updated_at >= NOW() - INTERVAL '${days} days'
+         AND updated_at >= NOW() - ($2 * INTERVAL '1 day')
        GROUP BY EXTRACT(HOUR FROM updated_at AT TIME ZONE 'UTC')
        ORDER BY hour ASC`,
-      [userId]
+      [userId, safeDays]
     );
 
     const completionTimeStats = await query(
@@ -68,8 +71,8 @@ export const getProductivityInsights = async (req: AuthRequest, res: Response): 
        WHERE user_id = $1
          AND status = 'done'
          AND due_date IS NOT NULL
-         AND updated_at >= CURRENT_DATE - INTERVAL '${days} days'`,
-      [userId]
+         AND updated_at >= CURRENT_DATE - ($2 * INTERVAL '1 day')`,
+      [userId, safeDays]
     );
 
     const streakStats = await query(

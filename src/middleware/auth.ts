@@ -3,6 +3,20 @@ import jwt from 'jsonwebtoken';
 import { query } from '../config/database';
 import { User } from '../types';
 
+export const SAFE_USER_COLUMNS = `
+  id, stack_user_id, name, email, age, profile_picture_url,
+  email_verified, task_reminders_enabled, two_factor_enabled,
+  alerts_enabled, alerts_activated_at, created_at, updated_at
+`;
+
+export const getJwtSecret = (): string => {
+  const secret = process.env.JWT_SECRET;
+  if (!secret) {
+    throw new Error('JWT_SECRET environment variable is not set');
+  }
+  return secret;
+};
+
 export interface AuthRequest extends Request {
   user?: User;
   file?: Express.Multer.File;
@@ -28,11 +42,11 @@ export const authenticateToken = async (
     let user: User | null = null;
 
     try {
-      const decoded = jwt.verify(token, process.env.JWT_SECRET || 'fallback-secret') as any;
+      const decoded = jwt.verify(token, getJwtSecret()) as any;
 
       if (decoded && decoded.userId) {
         const result = await query(
-          'SELECT * FROM users WHERE id = $1',
+          `SELECT ${SAFE_USER_COLUMNS} FROM users WHERE id = $1`,
           [decoded.userId]
         );
 

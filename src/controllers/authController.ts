@@ -4,18 +4,11 @@ import bcrypt from 'bcryptjs';
 import jwt from 'jsonwebtoken';
 import { query } from '../config/database';
 import { ApiResponse } from '../types';
+import { getJwtSecret, SAFE_USER_COLUMNS } from '../middleware/auth';
 import { sendPasswordResetEmail, send2FAEmail } from '../services/emailService';
 
 const generateOTP = (): string => {
   return Math.floor(100000 + Math.random() * 900000).toString();
-};
-
-const getJwtSecret = (): string => {
-  const secret = process.env.JWT_SECRET;
-  if (!secret) {
-    throw new Error('JWT_SECRET environment variable is not set');
-  }
-  return secret;
 };
 
 export const register = async (req: Request, res: Response): Promise<void> => {
@@ -478,7 +471,7 @@ export const googleAuth = async (req: Request, res: Response): Promise<void> => 
     }
 
     const existingUserResult = await query(
-      'SELECT * FROM users WHERE email = $1 OR google_id = $2',
+      'SELECT id FROM users WHERE email = $1 OR google_id = $2',
       [email, uid]
     );
 
@@ -498,7 +491,7 @@ export const googleAuth = async (req: Request, res: Response): Promise<void> => 
       );
 
       const updatedUserResult = await query(
-        'SELECT * FROM users WHERE id = $1',
+        `SELECT ${SAFE_USER_COLUMNS} FROM users WHERE id = $1`,
         [user.id]
       );
       user = updatedUserResult.rows[0];
@@ -514,7 +507,7 @@ export const googleAuth = async (req: Request, res: Response): Promise<void> => 
       );
 
       const newUserResult = await query(
-        'SELECT * FROM users WHERE id = $1',
+        `SELECT ${SAFE_USER_COLUMNS} FROM users WHERE id = $1`,
         [userId]
       );
       user = newUserResult.rows[0];
@@ -530,12 +523,10 @@ export const googleAuth = async (req: Request, res: Response): Promise<void> => 
       { expiresIn: '7d' }
     );
 
-    const { password_hash, password_reset_token, password_reset_expires, otp_token, otp_expires, otp_purpose, ...safeUser } = user;
-
     res.json({
       success: true,
       data: {
-        user: safeUser,
+        user,
         token,
         authMethod: 'google'
       },

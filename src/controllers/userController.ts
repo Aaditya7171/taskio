@@ -1,6 +1,6 @@
 import { Response } from 'express';
 import bcrypt from 'bcryptjs';
-import { AuthRequest } from '../middleware/auth';
+import { AuthRequest, SAFE_USER_COLUMNS } from '../middleware/auth';
 import { query } from '../config/database';
 import { ApiResponse, User } from '../types';
 import { uploadFile } from '../services/uploadService';
@@ -77,7 +77,7 @@ export const updateProfile = async (req: AuthRequest, res: Response): Promise<vo
       UPDATE users
       SET ${updateFields.join(', ')}
       WHERE id = $${paramCount}
-      RETURNING *
+      RETURNING ${SAFE_USER_COLUMNS}
     `;
 
     const result = await query(updateQuery, values);
@@ -209,7 +209,7 @@ export const uploadProfilePicture = async (req: AuthRequest, res: Response): Pro
     }
 
     const dbResult = await query(
-      'UPDATE users SET profile_picture_url = $1, updated_at = CURRENT_TIMESTAMP WHERE id = $2 RETURNING *',
+      `UPDATE users SET profile_picture_url = $1, updated_at = CURRENT_TIMESTAMP WHERE id = $2 RETURNING ${SAFE_USER_COLUMNS}`,
       [result.url, userId]
     );
 
