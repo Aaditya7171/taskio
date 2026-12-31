@@ -30,15 +30,6 @@
   filter: drop-shadow(0 0 15px rgba(177, 156, 217, 0.8));
 }
 
-.dark .text-trail {
-  filter: drop-shadow(0 0 8px rgba(177, 156, 217, 0.5));
-}
-
-.dark .text-trail:hover {
-  filter: drop-shadow(0 0 15px rgba(177, 156, 217, 0.8));
-}
-
-/* Light theme glow */
 :not(.dark) .text-trail {
   filter: drop-shadow(0 0 8px rgba(76, 29, 149, 0.5));
 }

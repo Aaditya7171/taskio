@@ -8,7 +8,6 @@ import Input from '@/components/ui/Input';
 import PasswordInput from '@/components/ui/PasswordInput';
 import Card from '@/components/ui/Card';
 import SecureForm from '@/components/security/SecureForm';
-// import SecureInput from '@/components/security/SecureInput';
 import SecurePasswordInput from '@/components/security/SecurePasswordInput';
 import GoogleAuthButton from '@/components/auth/GoogleAuthButton';
 import { toast } from 'react-hot-toast';
@@ -68,7 +67,6 @@ const LoginPage: React.FC = () => {
   const onSubmit = async (data: LoginFormData & RegisterFormData & { otp?: string; newPassword?: string }) => {
     setIsLoading(true);
     try {
-      // Additional security validation
       if (data.email && !validateEmail(data.email)) {
         toast.error('Please enter a valid email address');
         setIsLoading(false);
@@ -81,7 +79,6 @@ const LoginPage: React.FC = () => {
         return;
       }
       if (show2FA) {
-        // Handle 2FA verification
         if (!data.otp) {
           toast.error('Please enter the 2FA code');
           return;
@@ -90,14 +87,12 @@ const LoginPage: React.FC = () => {
         toast.success('Welcome back!');
         setShow2FA(false);
       } else if (showForgotPassword) {
-        // Handle forgot password
         await forgotPassword(data.email);
         toast.success('Password reset code sent to your email');
         setTempEmail(data.email);
         setShowForgotPassword(false);
         setShowPasswordReset(true);
       } else if (showPasswordReset) {
-        // Handle password reset
         if (!data.otp || !data.newPassword) {
           toast.error('Please enter the reset code and new password');
           return;
@@ -108,7 +103,6 @@ const LoginPage: React.FC = () => {
         setTempEmail('');
         reset();
       } else if (isLogin) {
-        // Handle login
         const result = await loginWithJWT(data.email, data.password);
         if (result.requires2FA && result.userId) {
           setTempUserId(result.userId);
@@ -118,7 +112,6 @@ const LoginPage: React.FC = () => {
           toast.success('Welcome back!');
         }
       } else {
-        // Handle registration
         if (data.password !== data.confirmPassword) {
           toast.error('Passwords do not match');
           return;
@@ -428,14 +421,6 @@ const LoginPage: React.FC = () => {
 
                   <GoogleAuthButton
                     mode={isLogin ? 'login' : 'signup'}
-                    onSuccess={(result) => {
-                      toast.success(
-                        isLogin
-                          ? `Welcome back, ${result.user?.name || 'User'}!`
-                          : `Welcome to Taskio, ${result.user?.name || 'User'}!`
-                      );
-                      // Navigation will be handled by the auth context
-                    }}
                     onError={(error) => {
                       toast.error(error);
                     }}

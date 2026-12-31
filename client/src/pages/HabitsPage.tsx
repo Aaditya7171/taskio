@@ -30,15 +30,10 @@ const HabitsPage: React.FC = () => {
     setSelectedHabitId(null);
   };
 
-  const handleShowCalendar = (habitId: string) => {
-    setSelectedHabitForCalendar(habitId);
-  };
-
-  // Calculate stats
   const totalHabits = habits.length;
   const completedToday = habits.filter(habit => habit.completed_today).length;
   const longestStreak = Math.max(...habits.map(h => h.streak_count), 0);
-  const averageStreak = totalHabits > 0 
+  const averageStreak = totalHabits > 0
     ? Math.round(habits.reduce((sum, h) => sum + h.streak_count, 0) / totalHabits)
     : 0;
 
@@ -48,29 +43,29 @@ const HabitsPage: React.FC = () => {
       value: totalHabits,
       icon: Target,
       color: 'text-blue-600',
-      bgColor: 'bg-blue-100 dark:bg-blue-900/20',
+      bgColor: 'bg-blue-100 dark:bg-blue-900/20'
     },
     {
       title: 'Completed Today',
       value: `${completedToday}/${totalHabits}`,
       icon: Calendar,
       color: 'text-green-600',
-      bgColor: 'bg-green-100 dark:bg-green-900/20',
+      bgColor: 'bg-green-100 dark:bg-green-900/20'
     },
     {
       title: 'Longest Streak',
       value: longestStreak,
       icon: Flame,
       color: 'text-orange-600',
-      bgColor: 'bg-orange-100 dark:bg-orange-900/20',
+      bgColor: 'bg-orange-100 dark:bg-orange-900/20'
     },
     {
       title: 'Average Streak',
       value: averageStreak,
       icon: TrendingUp,
       color: 'text-purple-600',
-      bgColor: 'bg-purple-100 dark:bg-purple-900/20',
-    },
+      bgColor: 'bg-purple-100 dark:bg-purple-900/20'
+    }
   ];
 
   if (error) {
@@ -87,7 +82,6 @@ const HabitsPage: React.FC = () => {
 
   return (
     <div className="space-y-6">
-      {/* Header */}
       <motion.div
         initial={{ opacity: 0, y: 20 }}
         animate={{ opacity: 1, y: 0 }}
@@ -108,7 +102,6 @@ const HabitsPage: React.FC = () => {
         </Button>
       </motion.div>
 
-      {/* Stats Grid */}
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
         {stats.map((stat, index) => (
           <motion.div
@@ -136,7 +129,6 @@ const HabitsPage: React.FC = () => {
         ))}
       </div>
 
-      {/* Habits Grid */}
       <motion.div
         initial={{ opacity: 0, y: 20 }}
         animate={{ opacity: 1, y: 0 }}
@@ -174,7 +166,7 @@ const HabitsPage: React.FC = () => {
                 <HabitCard
                   habit={habit}
                   onEdit={() => handleEditHabit(habit.id)}
-                  onShowCalendar={() => handleShowCalendar(habit.id)}
+                  onShowCalendar={() => setSelectedHabitForCalendar(habit.id)}
                 />
               </motion.div>
             ))}
@@ -182,7 +174,6 @@ const HabitsPage: React.FC = () => {
         )}
       </motion.div>
 
-      {/* Habit Modal */}
       {showHabitModal && (
         <HabitModal
           habitId={selectedHabitId}
@@ -191,7 +182,6 @@ const HabitsPage: React.FC = () => {
         />
       )}
 
-      {/* Habit Streak Calendar Modal */}
       {selectedHabitForCalendar && (
         <HabitStreakCalendar
           habitId={selectedHabitForCalendar}

@@ -21,7 +21,6 @@ const TasksPage: React.FC = () => {
   const [showTaskModal, setShowTaskModal] = useState(false);
   const [selectedTaskId, setSelectedTaskId] = useState<string | null>(null);
 
-  // Handle URL search parameters
   useEffect(() => {
     const urlSearch = searchParams.get('search');
     if (urlSearch) {
@@ -31,12 +30,8 @@ const TasksPage: React.FC = () => {
 
   const { data: tasks = [], isLoading, error } = useTasks({
     ...filters,
-    search: searchQuery || undefined,
+    search: searchQuery || undefined
   });
-
-  const handleFilterChange = (newFilters: TaskFilters) => {
-    setFilters(newFilters);
-  };
 
   const handleCreateTask = () => {
     setSelectedTaskId(null);
@@ -67,7 +62,6 @@ const TasksPage: React.FC = () => {
 
   return (
     <div className="space-y-6">
-      {/* Header */}
       <motion.div
         initial={{ opacity: 0, y: 20 }}
         animate={{ opacity: 1, y: 0 }}
@@ -83,7 +77,6 @@ const TasksPage: React.FC = () => {
         </div>
 
         <div className="flex items-center space-x-3">
-          {/* View Toggle */}
           <div className="flex items-center bg-gray-100 dark:bg-dark-700 rounded-lg p-1">
             <button
               onClick={() => setView('kanban')}
@@ -123,14 +116,12 @@ const TasksPage: React.FC = () => {
         </div>
       </motion.div>
 
-      {/* Search and Filters */}
       <motion.div
         initial={{ opacity: 0, y: 20 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ delay: 0.1 }}
         className="space-y-4"
       >
-        {/* Search */}
         <div className="relative max-w-md">
           <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 w-4 h-4 text-gray-400" />
           <Input
@@ -142,7 +133,6 @@ const TasksPage: React.FC = () => {
           />
         </div>
 
-        {/* Filters Panel */}
         {showFilters && (
           <motion.div
             initial={{ opacity: 0, height: 0 }}
@@ -151,13 +141,12 @@ const TasksPage: React.FC = () => {
           >
             <TaskFiltersPanel
               filters={filters}
-              onFiltersChange={handleFilterChange}
+              onFiltersChange={setFilters}
             />
           </motion.div>
         )}
       </motion.div>
 
-      {/* Tasks Content */}
       <motion.div
         initial={{ opacity: 0, y: 20 }}
         animate={{ opacity: 1, y: 0 }}
@@ -168,19 +157,12 @@ const TasksPage: React.FC = () => {
             <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-primary-600"></div>
           </div>
         ) : view === 'kanban' ? (
-          <KanbanBoard 
-            tasks={tasks} 
-            onEditTask={handleEditTask}
-          />
+          <KanbanBoard tasks={tasks} onEditTask={handleEditTask} />
         ) : (
-          <TaskList 
-            tasks={tasks} 
-            onEditTask={handleEditTask}
-          />
+          <TaskList tasks={tasks} onEditTask={handleEditTask} />
         )}
       </motion.div>
 
-      {/* Task Modal */}
       {showTaskModal && (
         <TaskModal
           taskId={selectedTaskId}
