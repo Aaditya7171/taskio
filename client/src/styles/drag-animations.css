@@ -1,4 +1,3 @@
-/* Smooth drag and drop animations */
 .drag-container {
   will-change: transform;
 }
@@ -55,28 +54,25 @@
   transform: scale(0.95);
 }
 
-/* Mobile optimizations */
 @media (max-width: 768px) {
   .drag-item.dragging {
     transform: rotate(1deg) scale(1.03);
     box-shadow: 0 15px 30px -8px rgba(0, 0, 0, 0.2);
   }
-  
+
   .drag-item:hover:not(.dragging) {
     transform: translateY(-1px) scale(1.01);
   }
-  
+
   .drop-zone.drag-over {
     transform: scale(1.01);
   }
 }
 
-/* Smooth transitions for status changes */
 .status-transition {
   transition: all 0.5s cubic-bezier(0.4, 0, 0.2, 1);
 }
 
-/* Pulse animation for drop zones */
 @keyframes pulse-drop {
   0%, 100% {
     opacity: 1;
@@ -92,7 +88,6 @@
   animation: pulse-drop 2s infinite;
 }
 
-/* Smooth fade in for new tasks */
 @keyframes fadeInUp {
   from {
     opacity: 0;
@@ -108,7 +103,6 @@
   animation: fadeInUp 0.3s ease-out;
 }
 
-/* Improved focus states for accessibility */
 .drag-item:focus-visible {
   outline: 2px solid rgba(59, 130, 246, 0.5);
   outline-offset: 2px;

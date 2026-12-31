@@ -7,7 +7,7 @@
   html {
     font-family: 'Inter', system-ui, sans-serif;
   }
-  
+
   body {
     @apply bg-white dark:bg-dark-900 text-gray-900 dark:text-gray-100;
     @apply transition-colors duration-300;
@@ -19,7 +19,6 @@
 }
 
 @layer components {
-  /* Button Components */
   .btn {
     @apply inline-flex items-center justify-center px-4 py-2 rounded-lg font-medium transition-all duration-200;
     @apply focus:outline-none focus:ring-2 focus:ring-offset-2;
@@ -48,7 +47,6 @@
     @apply focus:ring-gray-500 dark:focus:ring-offset-dark-800;
   }
 
-  /* Card Components */
   .card {
     @apply bg-white dark:bg-dark-800 rounded-xl shadow-lg;
     @apply border border-gray-200 dark:border-dark-700;
@@ -59,7 +57,6 @@
     @apply card hover:shadow-xl hover:-translate-y-1;
   }
 
-  /* Input Components */
   .input {
     @apply w-full px-4 py-2 rounded-lg border border-gray-300 dark:border-dark-600;
     @apply bg-white dark:bg-dark-800 text-gray-900 dark:text-gray-100;
@@ -71,7 +68,6 @@
     @apply input border-red-500 focus:ring-red-500;
   }
 
-  /* Badge Components */
   .badge {
     @apply inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium;
   }
@@ -96,7 +92,6 @@
     @apply badge bg-red-100 text-red-800 dark:bg-red-900 dark:text-red-200;
   }
 
-  /* Priority Badges */
   .priority-high {
     @apply badge bg-red-100 text-red-800 dark:bg-red-900 dark:text-red-200;
   }
@@ -109,7 +104,6 @@
     @apply badge bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-200;
   }
 
-  /* Status Badges */
   .status-todo {
     @apply badge bg-gray-100 text-gray-800 dark:bg-gray-900 dark:text-gray-200;
   }
@@ -122,23 +116,19 @@
     @apply badge bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-200;
   }
 
-  /* Loading Spinner */
   .spinner {
     @apply animate-spin rounded-full border-2 border-gray-300 border-t-primary-600;
   }
 
-  /* Gradient Text */
   .gradient-text {
     @apply bg-gradient-to-r from-primary-600 to-secondary-600 bg-clip-text text-transparent;
   }
 
-  /* Glass Effect */
   .glass {
     @apply backdrop-blur-md bg-white/10 dark:bg-dark-900/10;
     @apply border border-white/20 dark:border-dark-700/20;
   }
 
-  /* Scrollbar Styling */
   .scrollbar-thin {
     scrollbar-width: thin;
     scrollbar-color: rgb(156 163 175) transparent;
@@ -163,7 +153,6 @@
 }
 
 @layer utilities {
-  /* Animation Utilities */
   .animate-fade-in {
     animation: fadeIn 0.5s ease-in-out;
   }
@@ -193,12 +182,10 @@
     animation: gradient 3s ease infinite;
   }
 
-  /* Text Utilities */
   .text-balance {
     text-wrap: balance;
   }
 
-  /* Layout Utilities */
   .safe-top {
     padding-top: env(safe-area-inset-top);
   }
@@ -208,42 +195,41 @@
   }
 }
 
-/* Custom Animations */
 @keyframes fadeIn {
   from { opacity: 0; }
   to { opacity: 1; }
 }
 
 @keyframes slideUp {
-  from { 
-    transform: translateY(10px); 
-    opacity: 0; 
+  from {
+    transform: translateY(10px);
+    opacity: 0;
   }
-  to { 
-    transform: translateY(0); 
-    opacity: 1; 
+  to {
+    transform: translateY(0);
+    opacity: 1;
   }
 }
 
 @keyframes slideDown {
-  from { 
-    transform: translateY(-10px); 
-    opacity: 0; 
+  from {
+    transform: translateY(-10px);
+    opacity: 0;
   }
-  to { 
-    transform: translateY(0); 
-    opacity: 1; 
+  to {
+    transform: translateY(0);
+    opacity: 1;
   }
 }
 
 @keyframes scaleIn {
-  from { 
-    transform: scale(0.95); 
-    opacity: 0; 
+  from {
+    transform: scale(0.95);
+    opacity: 0;
   }
-  to { 
-    transform: scale(1); 
-    opacity: 1; 
+  to {
+    transform: scale(1);
+    opacity: 1;
   }
 }
 
