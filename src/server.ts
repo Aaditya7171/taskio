@@ -10,10 +10,7 @@ import { testCloudinaryConnection } from './config/cloudinary';
 import { initializeTaskReminderScheduler } from './services/schedulerService';
 import {
   securityHeaders,
-  generalRateLimit,
-  sanitizeInput,
-  preventSQLInjection,
-  csrfProtection
+  generalRateLimit
 } from './middleware/security';
 
 const app = express();
@@ -77,9 +74,6 @@ app.options('*', cors(corsOptions));
 
 app.use(securityHeaders);
 app.use('/api/', generalRateLimit);
-app.use(sanitizeInput);
-app.use(preventSQLInjection);
-app.use(csrfProtection);
 
 app.use(express.json({ limit: '10mb' }));
 app.use(express.urlencoded({ extended: true, limit: '10mb' }));

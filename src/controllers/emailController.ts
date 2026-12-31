@@ -170,7 +170,10 @@ export const updateTaskReminders = async (req: AuthRequest, res: Response): Prom
 
     await query(
       `UPDATE users
-       SET task_reminders_enabled = $1, updated_at = CURRENT_TIMESTAMP
+       SET alerts_enabled = $1,
+           task_reminders_enabled = $1,
+           alerts_activated_at = CASE WHEN $1 = true AND alerts_activated_at IS NULL THEN CURRENT_TIMESTAMP ELSE alerts_activated_at END,
+           updated_at = CURRENT_TIMESTAMP
        WHERE id = $2`,
       [enabled, userId]
     );
@@ -193,7 +196,7 @@ export const getEmailVerificationStatus = async (req: AuthRequest, res: Response
     const userId = req.user!.id;
 
     const result = await query(
-      'SELECT email_verified, task_reminders_enabled FROM users WHERE id = $1',
+      'SELECT email_verified, alerts_enabled FROM users WHERE id = $1',
       [userId]
     );
 
@@ -211,7 +214,7 @@ export const getEmailVerificationStatus = async (req: AuthRequest, res: Response
       success: true,
       data: {
         email_verified: user.email_verified,
-        task_reminders_enabled: user.task_reminders_enabled
+        task_reminders_enabled: Boolean(user.alerts_enabled)
       }
     } as ApiResponse);
   } catch (error) {

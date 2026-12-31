@@ -369,6 +369,14 @@ export const changePassword = async (req: AuthRequest, res: Response): Promise<v
     }
 
     const user = result.rows[0];
+    if (!user.password_hash) {
+      res.status(400).json({
+        success: false,
+        error: 'Password change is not available for Google-only accounts'
+      } as ApiResponse);
+      return;
+    }
+
     const isValidPassword = await bcrypt.compare(currentPassword, user.password_hash);
 
     if (!isValidPassword) {

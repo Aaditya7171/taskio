@@ -35,30 +35,21 @@ export const submitRating = async (req: AuthRequest, res: Response): Promise<voi
     const userId = req.user!.id;
     const { rating } = req.body;
 
-    if (!rating || rating < 1 || rating > 5) {
+    if (!Number.isInteger(rating) || rating < 1 || rating > 5) {
       res.status(400).json({
         success: false,
-        error: 'Rating must be between 1 and 5'
+        error: 'Rating must be an integer between 1 and 5'
       } as ApiResponse);
       return;
     }
 
-    const existingRating = await query(
-      'SELECT id FROM user_ratings WHERE user_id = $1',
-      [userId]
+    await query(
+      `INSERT INTO user_ratings (user_id, rating)
+       VALUES ($1, $2)
+       ON CONFLICT (user_id)
+       DO UPDATE SET rating = EXCLUDED.rating, updated_at = CURRENT_TIMESTAMP`,
+      [userId, rating]
     );
-
-    if (existingRating.rows.length > 0) {
-      await query(
-        'UPDATE user_ratings SET rating = $1, updated_at = CURRENT_TIMESTAMP WHERE user_id = $2',
-        [rating, userId]
-      );
-    } else {
-      await query(
-        'INSERT INTO user_ratings (user_id, rating) VALUES ($1, $2)',
-        [userId, rating]
-      );
-    }
 
     const statsResult = await query(`
       SELECT
